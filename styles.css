@@ -119,6 +119,8 @@ h1 {
 .launch-card--strategy { --accent: #b9a6ff; }
 .launch-card--gear { --accent: #f5b96c; }
 .launch-card--measure { --accent: #6fc8ff; }
+.launch-card--mechanics { --accent: var(--amber); }
+.launch-card--mechanics,
 .launch-card--measure,
 .launch-card--strategy,
 .launch-card--gear {
@@ -126,9 +128,12 @@ h1 {
   grid-column: span 2;
 }
 
+.launch-card--mechanics h2,
+
 .launch-card--measure h2,
 .launch-card--strategy h2,
 .launch-card--gear h2 { margin-top: 14px; }
+.launch-card--mechanics .launch-action,
 .launch-card--measure .launch-action,
 .launch-card--strategy .launch-action,
 .launch-card--gear .launch-action { padding-top: 16px; }
@@ -170,6 +175,7 @@ h1 {
 
 @media (max-width: 980px) {
   .launch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .launch-card--mechanics,
   .launch-card--measure,
   .launch-card--strategy,
   .launch-card--gear { grid-column: span 1; }
@@ -179,6 +185,7 @@ h1 {
   .launcher-shell { align-content: start; }
   .launch-grid { grid-template-columns: 1fr; }
   .launch-card { min-height: 180px; }
+  .launch-card--mechanics,
   .launch-card--measure,
   .launch-card--strategy,
   .launch-card--gear { grid-column: 1; }
