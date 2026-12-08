@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Design a SkillsUSA mousetrap car and explore the tradeoff between force and travel.">
+<title>CVS Mousetrap Car Lab</title>
+<link rel="icon" href="../assets/stormy.png" type="image/png">
+<style>
+:root{color-scheme:dark;--bg:#0c111b;--panel:#141e2d;--line:#344258;--ink:#f4f7fd;--muted:#b8c6d9;--accent:#ffc65a;--blue:#95dbff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:1270px;margin:auto;padding:clamp(16px,4vw,54px)}header{border-bottom:1px solid var(--line);padding-bottom:24px}.brand{color:var(--accent);font-size:.9rem;letter-spacing:.14em;font-weight:750;text-transform:uppercase}h1{font-size:clamp(2rem,6vw,4.5rem);letter-spacing:-.06em;line-height:1.02;margin:.22em 0}h2{margin:0 0 .6rem;font-size:1.35rem}p{margin:.45rem 0 .9rem}.muted,small{color:var(--muted)}small{font-size:.875rem}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 10px}button,input,select{font:inherit}button{border:1px solid var(--line);background:#1b2940;color:var(--ink);padding:.65rem .85rem;border-radius:8px;cursor:pointer;font-weight:700}button[aria-pressed=true],button.primary{background:var(--accent);color:#151a24;border-color:var(--accent)}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.rules{color:var(--blue);margin-bottom:18px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}.card{padding:clamp(14px,2vw,24px);border:1px solid var(--line);border-radius:14px;background:var(--panel)}.stack{display:grid;gap:16px}.fields,.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fields>div{min-width:0}label{display:block;font-size:.89rem;font-weight:650}input[type=number]{width:100%;margin-top:3px;padding:.45rem .55rem;background:var(--bg);color:var(--ink);border:1px solid #687b95;border-radius:6px}input[aria-invalid=true]{border-color:#ff958b}.lock{color:var(--muted);font-weight:400;margin-top:4px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.metric{background:var(--bg);padding:12px;border-radius:8px}.metric strong{display:block;color:var(--accent);font-size:clamp(1.13rem,3vw,1.55rem);overflow-wrap:anywhere}.metric span{font-size:.9rem;color:var(--muted)}canvas{display:block;width:100%;height:185px;margin:10px 0;background:#0c1524;border-radius:8px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.87rem;color:var(--muted)}.legend b{color:var(--accent)}details{margin-top:15px}summary{cursor:pointer;font-weight:700}#notice{min-height:2.7em;margin-bottom:0;color:var(--blue)}#diagnostic{color:#ffd3a0}ul{padding-left:1.3rem}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;border-bottom:1px solid var(--line);padding:.35rem .2rem}footer{margin-top:16px}@media(max-width:760px){.layout{grid-template-columns:1fr}}@media(max-width:360px){button{padding:.5rem .35rem}.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../" style="color:var(--blue)">Back to CVS Robotics Lab</a><div class="brand">Creek Valley Robotics Lab</div><h1>Mousetrap Car Lab</h1><p class="muted">Choose an event, tune your drivetrain, and predict what happens before you build.</p></header>
+<nav aria-label="Competition focus">
+<button type="button" data-mode="distance" aria-pressed="true">Distance</button>
+<button type="button" data-mode="speed" aria-pressed="false">Speed</button>
+<button type="button" data-mode="pull" aria-pressed="false">Traptor Pull</button>
+</nav>
+<p class="rules" id="rules"></p>
+<div class="layout">
+<section class="card" aria-labelledby="design-title">
+<h2 id="design-title">Design your car</h2>
+<div class="fields" id="goal"></div>
+<p id="goal-help" class="muted"></p>
+<div class="fields" id="dimensions"></div>
+<p class="muted"><small>Measure the diameters where the string winds, or enter a ratio to resize the output pulley. If the output is locked, entering a ratio resizes the input pulley instead. Lock the ratio to resize both pulleys together. For direct drive, use 1:1 and lock the ratio.</small></p>
+<div class="actions"><button class="primary" id="optimize" type="button">Optimize unlocked parts</button><button id="reset" type="button">Reset this mode</button></div>
+<p id="notice" role="status"></p>
+<details><summary>Trap, traction and test measurements</summary><p class="muted">Replace the starter estimates with measurements from your own car. Mass and losses stay fixed during a search.</p><div class="fields" id="measurements"></div></details>
+<details><summary>Contest build checklist</summary><ul id="checklist"></ul></details>
+</section>
+<div class="stack">
+<section class="card" aria-labelledby="results-title">
+<h2 id="results-title">Predicted performance</h2>
+<div class="metrics" id="metrics"></div>
+<p id="diagnostic"></p>
+<canvas id="drawing" role="img" aria-label="Schematic of the trap pivot, pull arm, string, spool, and drive wheel"></canvas>
+<div class="legend"><span><b>Gold</b> pull arm</span><span style="color:var(--blue)">Blue string path</span><span>White drive wheel and spool</span><span>Schematic, not to scale</span></div>
+<details><summary>How the calculation works</summary>
+<p>The force mechanical advantage is the wheel force divided by the equivalent force at the original trap arm. The reciprocal is the ideal travel multiplier. Longer arms and larger wheels lower force at the floor. A larger winding spool increases force and uses up the string sooner.</p>
+<p>Arm ratio = pull arm ÷ original trap arm. Wheel ratio = wheel diameter ÷ spool diameter. Compound ratio = output drum ÷ input drum. Ideal force advantage = 1 ÷ (arm ratio × wheel ratio × compound ratio).</p>
+<p>A direct drive uses a compound ratio of 1. A two-drum shaft with a 2-inch output and 1-inch input gives a ratio of 2, doubling travel per inch of trap string and halving ideal force. A guide pulley that only changes string direction keeps the ratio at 1.</p>
+<p>Usable pull ≈ 2 × arm length × sin(swing ÷ 2), unless you enter measured string travel for your current arm. The model uses an average effective trap torque, drivetrain efficiency, rolling resistance, wheel inertia and a speed-squared drag term. The traction limit comes from the weight on the drive wheels and the grip coefficient. These estimates assume a level course and steady sled drag. Real trap torque and drag can vary through a run.</p>
+<p>Based on the supplied Mark Rober transcript (3:40–4:22 for leverage, 5:05–10:30 for distance, 10:31–11:43 for speed) and the three supplied SkillsUSA Nebraska rule sheets.</p>
+</details>
+</section>
+<section class="card" id="comparison" hidden aria-labelledby="compare-title"><h2 id="compare-title">Before and after optimization</h2><div id="comparison-data"></div></section>
+</div>
+</div>
+</main>
+<script>
+'use strict';
+const inch = 0.0254;
+const gravity = 9.80665;
+const drag = 0.016;
+const modes = {
+  distance:{track:40,traps:1,wheel:5,arm:11,spool:.16,pulleyInput:1,pulleyOutput:1.5,mass:150,grip:.6,
+    rules:'One trap · 48-inch-wide path · distance measured at rest',
+    goal:'Target distance (ft)',help:'Find the closest feasible design at or above your target. If the search falls short, it returns the longest feasible design.'},
+  speed:{track:12,traps:1,wheel:2.5,arm:7,spool:.38,pulleyInput:1,pulleyOutput:1,mass:135,grip:.8,
+    rules:'One trap · 12-foot race · 20-inch-wide lane',
+    goal:'Race length (ft)',help:'Find the lowest estimated time to the finish among designs with enough traction and travel.'},
+  pull:{track:60,traps:3,wheel:2.5,arm:5,spool:.65,pulleyInput:1,pulleyOutput:1,mass:260,grip:1,
+    rules:'Up to three traps · 60-inch full pull · 28-inch-wide plywood track',
+    goal:'Full pull distance (in)',help:'Maximize sustained sled drag over the full distance on spring power. Enter the sled’s measured drag to check a specific load.'}
+};
+const parts = [
+  ['wheel','Drive wheel diameter (in)',.75,24,.01,[1.5,2,2.5,3,3.5,4,4.75,5,6,7,8,10,12]],
+  ['arm','Pull arm length (in)',1,16,.01,[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]],
+  ['spool','String spool diameter (in)',.06,3,.01,[.08,.10,.125,.156,.1875,.25,.3125,.375,.4375,.5,.625,.75,1,1.25,1.5,2]],
+  ['pulleyInput','Input pulley diameter (in)',.1,6,.01,[.25,.5,.75,1,1.25,1.5,2,2.5,3,4]],
+  ['pulleyOutput','Output pulley diameter (in)',.1,6,.01,[.25,.5,.75,1,1.25,1.5,2,2.5,3,4]]
+];
+const testFields = [
+  ['traps','Number of traps',1,3,1],['stock','Original trap arm (in)',.25,4,.01],
+  ['torque','Effective torque per trap (lbf·in)',.1,25,.05],['swing','Usable arm swing (°)',10,180,1],
+  ['stroke','Measured string travel (in, 0 = estimate)',0,32,.01],
+  ['mass','Total car mass (g)',20,5000,1],['wheelMass','Combined wheel mass (g)',0,5000,1],
+  ['rolling','Rolling resistance coefficient',.001,.2,.001],['grip','Drive-wheel grip coefficient',.05,2,.01],
+  ['bias','Weight on drive wheels (%)',5,100,1],['eff','Drivetrain efficiency (%)',5,100,1],
+  ['limit','Longest arm that fits your build (in)',1,16,.01],
+  ['sled','Measured sled drag (lbf)',0,20,.01]
+];
+const base = {stock:.75,torque:3.2,swing:160,stroke:0,wheelMass:28,rolling:.012,bias:70,eff:80,limit:13,sled:.2};
+const states = {};
+let mode = 'distance';
+const el = id => document.getElementById(id);
+const fmt = (n,d=2) => Number.isFinite(n) ? n.toLocaleString('en-US',{maximumFractionDigits:d}) : '—';
+function calculate(p, event) {
+  const wheel = p.wheel * inch / 2;
+  const ratio = p.pulleyOutput / p.pulleyInput;
+  const spool = p.spool * inch / (2 * ratio);
+  const arm = p.arm * inch;
+  const ideal = p.stock / p.arm * spool / wheel;
+  const stroke = p.stroke > 0 ? p.stroke * inch : 2 * arm * Math.sin(p.swing * Math.PI / 360);
+  const powered = stroke * wheel / spool;
+  const torque = p.torque * p.traps * 4.448221615 * inch;
+  const drive = torque / arm * spool / wheel * p.eff / 100;
+  const weight = p.mass / 1000 * gravity;
+  const traction = weight * p.bias / 100 * p.grip;
+  const resistance = weight * p.rolling;
+  const target = p.track * inch * (event === 'pull' ? 1 : 12);
+  const load = event === 'pull' ? p.sled * 4.448221615 : 0;
+  const net = Math.min(drive,traction) - resistance - load;
+  // Treat wheels as thin hoops. Their rotating mass adds to effective inertia.
+  const mass = (p.mass + p.wheelMass) / 1000;
+  const loss = resistance + load;
+  const velocitySq = x => Math.max(0, net / drag * -Math.expm1(-2 * drag * x / mass));
+  const powerEndVelocitySq = velocitySq(powered);
+  const coast = mass / (2 * drag) * Math.log1p(drag * powerEndVelocitySq / loss);
+  const distance = net > 0 ? powered + coast : 0;
+  let time = Infinity;
+  if (net > 0 && target <= distance) {
+    const x = Math.min(target,powered);
+    const exponent = drag * x / mass;
+    time = mass / Math.sqrt(net * drag) * (exponent + Math.log1p(Math.sqrt(-Math.expm1(-2 * exponent))));
+    if (target > powered) {
+      const atFinish = (powerEndVelocitySq + loss / drag) * Math.exp(-2 * drag * (target-powered) / mass) - loss / drag;
+      time += mass / Math.sqrt(loss * drag) * (Math.atan(Math.sqrt(powerEndVelocitySq * drag / loss)) - Math.atan(Math.sqrt(Math.max(0,atFinish) * drag / loss)));
+    }
+  }
+  const drawbar = powered >= target ? Math.max(0, Math.min(drive,traction) - resistance) : 0;
+  return {ratio,ideal,powered,drive,traction,resistance,net,distance,time,drawbar,target,slip:drive > traction};
+}
+function fresh() {
+  states[mode] = {p:{...base,...modes[mode]},locks:{},compare:null};
+  if (mode === 'pull') states[mode].p.limit = 10;
+}
+function field([key,label,min,max,step],parent,lock=false) {
+  const {p,locks} = states[mode];
+  const wrapper = document.createElement('div');
+  const cap = key === 'traps' ? modes[mode].traps : max;
+  wrapper.innerHTML = '<label for="'+key+'">'+label+'</label><input type="number" required id="'+key+'" min="'+min+'" max="'+cap+'" step="'+(step === 1 ? '1' : 'any')+'" value="'+p[key]+'">';
+  if (lock) wrapper.insertAdjacentHTML('beforeend','<label class="lock"><input type="checkbox" id="lock-'+key+'" '+(locks[key]?'checked':'')+'> Keep this size</label>');
+  parent.append(wrapper);
+  el(key).addEventListener('input',update);
+  if (lock) el('lock-'+key).addEventListener('change',e=>{locks[key]=e.target.checked;});
+}
+function mount() {
+  if (!states[mode]) fresh();
+  for (const button of document.querySelectorAll('[data-mode]')) button.setAttribute('aria-pressed',button.dataset.mode === mode);
+  for (const id of ['goal','dimensions','measurements']) el(id).replaceChildren();
+  field(['track',modes[mode].goal,1,mode==='pull'?240:1000,.1],el('goal'));
+  for (const row of parts) field(row,el('dimensions'),true);
+  const state = states[mode];
+  const {p} = state;
+  p.pulleyRatio = p.pulleyOutput / p.pulleyInput;
+  field(['pulleyRatio','Compound pulley ratio (output ÷ input)',1/60,60,.01],el('dimensions'),true);
+  const ratioLock = el('lock-pulleyRatio');
+  const ratioField = el('pulleyRatio');
+  ratioLock.parentElement.lastChild.textContent = ' Lock ratio';
+  ratioField.readOnly = ratioLock.checked;
+  ratioLock.addEventListener('change', () => {
+    ratioField.readOnly = ratioLock.checked;
+    for (const key of ['pulleyInput','pulleyOutput','pulleyRatio']) {
+      el(key).setCustomValidity('');
+      el(key).value = state.p[key];
+    }
+    update();
+  });
+  for (const row of testFields) if (row[0] !== 'sled' || mode === 'pull') field(row,el('measurements'));
+  el('optimize').disabled = false;
+  el('rules').textContent = modes[mode].rules;
+  el('goal-help').textContent = modes[mode].help;
+  const common = [
+    'Use standard household traps that travel with the car. Keep the trap base intact except for small mounting holes. Additional springs or rubber bands in the power system are prohibited.',
+    'Make or assemble your own wheels. Commercial wheels are prohibited under the supplied rules.'
+  ];
+  const specific = mode === 'pull'
+    ? ['Check the overall extended length (16 inches maximum).','Use an eye-screw hitch with up to 3/8-inch inside diameter and no more than 1 inch above the track. Display your name and school on the vehicle.']
+    : ['Check the starting dimensions (up to 16 inches long and 16 inches tall) and lane width.'];
+  el('checklist').replaceChildren(...[...common,...specific].map(s=>Object.assign(document.createElement('li'),{textContent:s})));
+  el('notice').textContent = '';
+  render();
+}
+function update(event) {
+  const {p,locks} = states[mode];
+  const ratioInput = el('pulleyRatio');
+  const input = el('pulleyInput');
+  const output = el('pulleyOutput');
+  const editingRatio = event?.target === ratioInput;
+  const edited = event?.target;
+  const editingDiameter = edited === input || edited === output;
+  if (editingRatio || editingDiameter) {
+    for (const field of [input,output,ratioInput]) field.setCustomValidity('');
+  }
+  if (locks.pulleyRatio && editingDiameter && edited.validity.valid) {
+    const editingInput = edited === input;
+    const other = editingInput ? output : input;
+    const diameter = editingInput ? edited.valueAsNumber * p.pulleyRatio : edited.valueAsNumber / p.pulleyRatio;
+    const otherLocked = editingInput ? locks.pulleyOutput : locks.pulleyInput;
+    if (otherLocked && Math.abs(other.valueAsNumber - diameter) > 1e-10) {
+      edited.setCustomValidity('Unlock the other pulley diameter or unlock the ratio to make this change.');
+    } else if (diameter < Number(other.min) || diameter > Number(other.max)) {
+      edited.setCustomValidity('That change would put the other pulley outside 0.1 to 6 inches.');
+    } else if (!otherLocked) {
+      other.value = diameter;
+    }
+  } else if (!locks.pulleyRatio && editingRatio && ratioInput.validity.valid && input.validity.valid && output.validity.valid) {
+    const ratio = ratioInput.valueAsNumber;
+    if (locks.pulleyInput && locks.pulleyOutput) {
+      ratioInput.setCustomValidity('Unlock either pulley diameter to edit the ratio.');
+    } else {
+      const resize = locks.pulleyOutput ? input : output;
+      const diameter = resize === input ? output.valueAsNumber / ratio : input.valueAsNumber * ratio;
+      if (diameter >= Number(resize.min) && diameter <= Number(resize.max)) {
+        resize.value = diameter;
+        resize.setAttribute('aria-invalid','false');
+      } else {
+        ratioInput.setCustomValidity('That ratio would put the adjusted pulley outside 0.1 to 6 inches.');
+      }
+    }
+  } else if (!locks.pulleyRatio && !editingRatio && input.validity.valid && output.validity.valid) {
+    ratioInput.value = output.valueAsNumber / input.valueAsNumber;
+  }
+  const fields = [...document.querySelectorAll('input[type=number]')];
+  for (const field of fields) field.setAttribute('aria-invalid',String(!field.validity.valid));
+  const invalid = fields.find(field => !field.validity.valid);
+  el('optimize').disabled = Boolean(invalid);
+  if (invalid) {
+    el('notice').textContent = invalid.validity.customError ? invalid.validationMessage : 'Enter a value within each field’s limits to update the results.';
+    el('diagnostic').textContent = '';
+    el('metrics').textContent = 'Waiting for valid inputs.';
+    el('comparison').hidden = true;
+    return;
+  }
+  for (const field of fields) p[field.id] = field.valueAsNumber;
+  states[mode].compare = null;
+  el('notice').textContent = '';
+  render();
+}
+function metricRows(r,p) {
+  const row = [
+    ['Force advantage', fmt(r.ideal,6)+'×'],
+    ['Ideal travel multiplier',fmt(1/r.ideal,1)+'×'],
+    ['Geometric powered travel',fmt(r.powered / inch / (mode==='pull'?1:12))+(mode==='pull'?' in':' ft')],
+    ['Wheel force / grip limit',fmt(r.drive/4.44822,3)+' / '+fmt(r.traction/4.44822,3)+' lbf']
+  ];
+  row.push(['Compound pulley ratio',fmt(r.ratio,3)+':1']);
+  if (mode === 'distance') row.unshift(['Estimated stopping distance',fmt(r.distance/inch/12,1)+' ft']);
+  if (mode === 'speed') row.unshift(['Estimated finish time',Number.isFinite(r.time)?fmt(r.time,3)+' s':'Does not finish']);
+  if (mode === 'pull') row.unshift(['Full-pull drag ceiling',fmt(r.drawbar/4.44822,3)+' lbf']);
+  return row;
+}
+function draw(p) {
+  const ratio = p.pulleyOutput / p.pulleyInput;
+  const canvas = el('drawing');
+  const c = canvas.getContext('2d');
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const density = window.devicePixelRatio || 1;
+  canvas.width = width*density;
+  canvas.height = height*density;
+  c.scale(density,density);
+  const x = width*.76;
+  const r = 21 + Math.min(30,p.wheel*3);
+  const y = 153-r;
+  const pivot = width*.19;
+  const tip = Math.min(x-14,pivot+24+p.arm*width/38);
+  const tipY = 58-p.arm*2;
+  const circle = (cx,cy,rad,color) => {c.beginPath();c.arc(cx,cy,rad,0,Math.PI*2);c.strokeStyle=color;c.stroke();};
+  const line = (points,color,w) => {c.beginPath();c.moveTo(...points[0]);for(const point of points.slice(1))c.lineTo(...point);c.lineWidth=w;c.strokeStyle=color;c.stroke();};
+  line([[10,155],[width-10,155]],'#52627a',2);
+  line([[width*.12,y],[x,y]],'#647997',7);
+  c.lineWidth=2;
+  circle(width*.16,130,22,'#a9b9d0');
+  circle(x,y,r,'#f4f7fd');
+  circle(x,y,4+p.spool*5,'#f4f7fd');
+  line([[pivot,y-7],[tip,tipY]],'#ffc65a',5);
+  circle(pivot,y-7,5,'#ffc65a');
+  if (ratio === 1) line([[tip,tipY],[x,y-4-p.spool*5]],'#95dbff',2);
+  else {
+    const mid = width*.53;
+    line([[tip,tipY],[mid,y-18]],'#95dbff',2);
+    line([[mid,y+4],[x,y-4-p.spool*5]],'#95dbff',2);
+    circle(mid,y-7,Math.max(3, 18*p.pulleyInput/Math.max(p.pulleyInput,p.pulleyOutput)),'#95dbff');
+    circle(mid,y-7,Math.max(3, 18*p.pulleyOutput/Math.max(p.pulleyInput,p.pulleyOutput)),'#95dbff');
+  }
+  canvas.setAttribute('aria-label','Drivetrain schematic, '+p.arm+' inch arm, '+p.wheel+' inch drive wheel, '+p.spool+' inch spool, and '+ratio+' compound pulley ratio.');
+}
+function render() {
+  const {p,compare} = states[mode];
+  const r = calculate(p,mode);
+  const items = metricRows(r,p);
+  el('metrics').innerHTML = items.map(([label,value])=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong></div>').join('');
+  const messages = [];
+  if (p.arm > p.limit) messages.push('The arm exceeds your build limit.');
+  if (p.wheelMass > p.mass) messages.push('Combined wheel mass must be at most the total car mass.');
+  if (r.slip) messages.push('Wheelspin likely. The model caps drive force at the grip limit. Check the estimate against a test run.');
+  if (r.net <= 0) messages.push('Available wheel force cannot overcome the modeled resistance.');
+  if (mode === 'distance' && r.distance < r.target) messages.push('The estimate falls short of your distance target.');
+  if (mode === 'pull') messages.push(r.drawbar > p.sled*4.448221615 ? 'The entered sled drag is within the modeled full-pull capacity.' : 'The entered sled drag has no positive full-pull margin.');
+  el('diagnostic').textContent = messages.join(' ');
+  draw(p);
+  el('comparison').hidden = !compare;
+  if (compare) {
+    const old = metricRows(compare.result,compare.p)[0];
+    el('comparison-data').innerHTML = '<table><thead><tr><th scope="col">Setting</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>'+
+      [...parts.map(([key,label])=>[label,fmt(compare.p[key],4),fmt(p[key],4)]),[old[0],old[1],items[0][1]]]
+      .map(([label,before,after])=>'<tr><th scope="row">'+label+'</th><td>'+before+'</td><td>'+after+'</td></tr>').join('')+'</tbody></table>';
+  }
+}
+function optimize() {
+  const state = states[mode];
+  const p = state.p;
+  if (p.wheelMass > p.mass) {
+    el('notice').textContent = 'Correct the wheel mass before optimizing.';
+    return;
+  }
+  const candidates = parts.map(([key,,,,,sizes]) => {
+    const keepRatio = state.locks.pulleyRatio && (key === 'pulleyInput' || key === 'pulleyOutput');
+    return state.locks[key] || keepRatio ? [p[key]] : [...new Set([p[key],...sizes])];
+  });
+  let best = null;
+  let bestScore = -Infinity;
+  let bestChanges = Infinity;
+  for (const wheel of candidates[0]) for (const arm of candidates[1]) for (const spool of candidates[2]) for (const pulleyInput of candidates[3]) for (const pulleyOutput of candidates[4]) {
+    if (arm > p.limit) continue;
+    const q = {...p,wheel,arm,spool,pulleyInput,pulleyOutput,stroke:p.stroke*arm/p.arm};
+    const r = calculate(q,mode);
+    if (r.slip) continue;
+    let score;
+    if (mode === 'distance') {
+      if (r.net <= 0) continue;
+      score = r.distance >= r.target ? -(r.distance-r.target) : -10000 + r.distance;
+    } else if (mode === 'speed') {
+      if (!Number.isFinite(r.time)) continue;
+      score = -r.time;
+    } else {
+      if (r.drawbar <= 0) continue;
+      score = r.drawbar;
+    }
+    const changes = parts.filter(([key])=>p[key]!==q[key]).length;
+    if (score > bestScore + 1e-9 || (Math.abs(score-bestScore)<1e-9 && changes<bestChanges)) {
+      best = {p:q,r};
+      bestScore = score;
+      bestChanges = changes;
+    }
+  }
+  if (!best) {
+    el('notice').textContent = 'No feasible design in the searched sizes. Check the locked parts, arm limit, or traction and resistance measurements.';
+    return;
+  }
+  state.compare = {p:{...p},result:calculate(p,mode)};
+  state.p = best.p;
+  for (const [key] of parts) el(key).value = state.p[key];
+  el('stroke').value = state.p.stroke;
+  state.p.pulleyRatio = best.r.ratio;
+  el('pulleyRatio').value = best.r.ratio;
+  el('notice').textContent = mode==='distance' && best.r.distance<best.r.target
+    ? 'Target is beyond the searched sizes. Showing the longest feasible result.'
+    : mode==='pull' && best.r.drawbar<=p.sled*4.448221615
+      ? 'Showing the highest drag capacity found. It falls short of the entered sled drag.'
+      : 'Applied the best match from the searched sizes. Locked parts kept their values.';
+  render();
+}
+for (const button of document.querySelectorAll('[data-mode]')) button.addEventListener('click',()=>{mode=button.dataset.mode;mount();});
+el('reset').addEventListener('click',()=>{fresh();mount();});
+el('optimize').addEventListener('click',optimize);
+window.addEventListener('resize',()=>draw(states[mode].p));
+mount();
+</script>
+</body>
+</html>
