@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#153d39">
+<meta name="description" content="Design, load and compare wooden model bridges for the SkillsUSA Nebraska bridge building contest.">
+<title>CVS Bridge Design Lab</title>
+<style>:root {
+  --paper:#f3f3ed; --panel:#fffefa; --ink:#193331; --muted:#526561; --rule:#cbd4cc;
+  --green:#15594c; --orange:#bd562d; --blueblack:#132c34; --mono:ui-monospace,Consolas,monospace;
+  color-scheme:light; font:16px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink);
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper)}
+#workbench {max-width:1320px;margin:auto;padding:0 clamp(14px,4.2vw,63px) 32px}
+.mast {display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);padding:14px 0;gap:12px}
+a {color:#075949;text-underline-offset:3px}
+.home {font-weight:700;text-decoration:none}.home:hover{text-decoration:underline}
+button,select,input {font:inherit;color:var(--ink)}
+button {cursor:pointer;border:1px solid #aabcb2;background:var(--panel);border-radius:6px;padding:8px 12px;font-weight:650}
+button:hover {background:#e8f0e8}button:disabled,select:disabled{cursor:default;opacity:.55}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible {outline:3px solid #d27b22;outline-offset:3px}
+.print {border:1px solid #7c9286;font-size:.86rem}
+.intro {padding:clamp(20px,3vw,39px) 0 clamp(18px,2.8vw,32px)}
+.kicker {margin:0 0 6px;font:700 .72rem/1.35 var(--mono);letter-spacing:.105em;text-transform:uppercase;color:var(--green)}
+h1,h2,h3,p {margin:0}h1,h2,h3 {line-height:1.13}
+.intro h1 {font-size:clamp(2.3rem,5.3vw,4.35rem);font-weight:740;letter-spacing:-.065em}
+.intro>p:last-child {margin:10px 0 0;color:var(--muted);max-width:790px;font-size:clamp(.97rem,1.6vw,1.09rem)}
+h2 {font-size:clamp(1.15rem,2vw,1.45rem);letter-spacing:-.032em}
+.bench {display:grid;grid-template-columns:minmax(235px,.42fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel {padding:clamp(15px,2vw,23px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;min-width:0}
+.section-head {margin:0 0 13px}
+.design .section-head {margin:0 0 18px}.design {grid-row:1;grid-column:1}
+.workspace {display:grid;gap:13px;min-width:0;grid-column:2;grid-row:1}
+fieldset {margin:0 0 17px;padding:0;border:0;min-width:0}
+fieldset:last-child {margin:0}legend {width:100%;padding:0 0 7px;border-bottom:1px solid var(--rule);margin-bottom:9px;font-weight:750;font-size:.92rem}
+.field {display:block;font-size:.82rem;font-weight:650;min-width:0;margin:0 0 10px}
+.field span {font-size:.73rem;color:var(--muted);font-weight:500}
+.field input,.field select {display:block;width:100%;min-width:0;border:1px solid #acbdb1;border-radius:5px;background:#fffefa;padding:7px 8px;margin:3px 0 0;font-size:.92rem;line-height:1.25}
+.field input[aria-invalid=true] {border:2px solid #b32d22}
+.pairs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px}
+.drawing {background:var(--blueblack);border:1px solid #25464c;color:#f4f8f4;border-radius:12px;overflow:hidden}
+.drawhead {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 10px}
+.drawhead .kicker {font-size:.63rem;color:#9ebdb9;margin:0 0 3px}
+.drawhead h2 {font-size:clamp(1.35rem,2vw,1.8rem)}
+.tabs {display:flex;gap:2px;background:#10252d;padding:3px;border-radius:7px;border:1px solid #49606a}
+.tabs button {color:#c8d9da;border:none;background:transparent;font-size:.82rem;padding:5px 10px;border-radius:4px}
+.tabs button[aria-pressed=true] {color:#153a39;background:#b4e9d8}
+.tabs button:hover {background:#305159;color:white}
+.canvas {background-color:#18333c;background-image:linear-gradient(#27424a 1px,transparent 1px),linear-gradient(90deg,#27424a 1px,transparent 1px);background-size:25px 25px}
+.canvas svg {display:block;width:100%;height:auto;max-height:350px}
+.pick-member {cursor:pointer}.pick-member:hover line:first-of-type {stroke:#fff}
+.key {display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10px 18px;color:#d2e1df;font-size:.76rem;border-top:1px solid #34515a}
+.key span {display:inline-flex;align-items:center;gap:6px}.line {display:inline-block;width:22px;height:0;border-top:3px solid}
+.line.tension {border-color:#62e1ce}.line.compression {border-top:3px dashed #ff9778}.line.zero {border-top:3px dotted #9aafb8}
+.plate {display:inline-block;width:13px;height:9px;border:1px solid #ffd06c;background:#a17d3c}
+#draw-caption {padding:0 18px 10px;color:#d2e1df;font-size:.78rem}
+.loadbar {padding:13px 18px}.loadrow {display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+#applied {font:700 1.12rem var(--mono);color:var(--green)}
+#load {width:100%;margin:7px 0 0;accent-color:#1c7563;cursor:pointer}
+#load-readout,#ghost-wrap {font-size:.85rem;color:var(--muted)}
+#ghost-wrap {display:block;margin-top:7px}input[type=checkbox]{accent-color:var(--green)}
+.message:empty {display:none}.message,.limit-note {padding:11px 14px;border-left:3px solid #a98e39;background:#f7efda;color:#534b2d;border-radius:0 5px 5px 0;font-size:.91rem}
+.results>h2 {margin:3px 0 9px}
+.metric-grid {display:grid;grid-template-columns:1.13fr 1fr 1fr;gap:8px}
+.metric {padding:12px 13px;background:var(--panel);border:1px solid var(--rule);border-radius:9px}
+.metric.featured {background:#dbeee2;border-color:#aacbb6}
+.metric h3 {font-size:.83rem;line-height:1.3}.metric strong {display:block;color:var(--green);font-size:clamp(1.32rem,2.4vw,2rem);letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1.2;margin:5px 0}
+.metric small,.hint {font-size:.84rem;color:var(--muted)}
+.metric small {font-size:.72rem;line-height:1.3;display:block}
+.limit-note {margin-top:9px}
+.analysis-grid {display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:17px 0}
+.hint {margin:0 0 11px}.design details .hint {margin:8px 0}
+details {border-top:1px solid var(--rule);margin-top:12px;padding-top:9px}
+summary {color:#245b4c;font-weight:700;font-size:.9rem;cursor:pointer}
+details[open]>summary {margin-bottom:10px}
+.member-result {padding:10px 12px;border:1px solid #c5d7cb;background:#edf5ef;border-radius:6px;font-size:.9rem}
+.member-result strong {color:#16483e}.member-result small {display:block;margin-top:4px;color:var(--muted)}
+.worked p {font-size:.85rem;margin:0 0 9px;color:#394d49;overflow-wrap:anywhere}
+.worked b {display:block;color:var(--ink)}
+.actions {display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+.actions button {font-size:.83rem}.primary {background:var(--green);color:white;border-color:var(--green)}.primary:hover {background:#254b40}
+#search-results:not(:empty){margin-top:10px}
+.table-wrap {overflow-x:auto}table {border-collapse:collapse;width:100%;font-size:.84rem}th,td {text-align:right;padding:5px 4px;border-bottom:1px solid #dae1da;font-variant-numeric:tabular-nums}th {font-weight:650;color:#475951}th:first-child,td:first-child {text-align:left}
+.checks,.bullets {list-style:none;padding:0;margin:0;font-size:.86rem}
+.checks li {display:flex;gap:8px;align-items:baseline;margin:5px 0}.check {flex:0 0 auto;font-weight:750;color:#235d45;font-size:.71rem;width:42px}.check.warn {color:#a2411d}
+.bullets {list-style:disc;padding-left:18px}.bullets li {margin:5px 0}
+.real-score {font-size:.93rem;border-top:1px solid var(--rule);padding-top:10px}
+.method {padding:12px 3px 0}.method p {max-width:980px;font-size:.89rem;color:var(--muted);margin:8px 0}
+.method .refs {font-size:.78rem}
+[hidden],#print-sheet {display:none!important}
+@media (max-width:820px) {.bench {grid-template-columns:minmax(213px,.52fr) minmax(0,1fr)}#workbench{padding-inline:14px}.drawhead{flex-wrap:wrap}.canvas svg{min-height:190px}.metric{padding:9px}.key{gap:6px 12px}.intro{padding:18px 0}}
+@media (max-width:660px) {.bench,.analysis-grid{display:flex;flex-direction:column}.bench>*,.analysis-grid>*{width:100%}.workspace{order:-1}.drawhead{padding:12px}.canvas svg{min-height:150px}.key{padding:8px 12px;font-size:.69rem;gap:4px 10px}.tabs button{padding:5px 8px}.metric-grid{gap:4px}.metric{padding:8px}.metric small{font-size:.65rem}.intro h1{font-size:2.55rem}.intro>p:last-child{line-height:1.35}.analysis-grid{margin:13px 0}.panel{padding:14px}}
+@media (max-width:370px) {.tabs button{padding:5px 6px}.key .line{width:15px}.metric h3{font-size:.73rem}.key{gap:4px 7px}.home,.print{font-size:.76rem}}
+@page {size:letter landscape;margin:9mm}
+@media print {
+  body{background:white;color:#1d3337}#workbench{display:none!important}#print-sheet{display:block!important;width:250mm;margin:auto}
+  #print-sheet header{display:flex;justify-content:space-between;align-items:center;border-bottom:.3mm solid #506766;padding:0 0 2mm}
+  #print-sheet header p{font:700 7.5pt Arial,sans-serif;letter-spacing:.14em}#print-sheet header h1{font:700 17pt Arial,sans-serif}
+  #print-sheet header span,#sheet-info{font:8pt/1.4 Arial,sans-serif}#paper-drawing{display:block;width:250mm;height:157.5mm}
+  #sheet-info{border-top:.3mm solid #506766;padding:1mm 0}#print-sheet{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main id="workbench">
+  <header class="mast"><a class="home" href="https://macjrs2198.github.io/cvs-robotics-lab/">← CVS Robotics Lab</a><button class="print" id="print" type="button">Print scale drawing</button></header>
+  <div class="intro"><p class="kicker">Creek Valley Schools · Structures</p><h1>Bridge Design Lab</h1><p>Design a wood truss for the 300 mm test gap. See what carries the load, then try to hold more pounds per gram of bridge.</p></div>
+  <div class="bench">
+    <section class="design panel" aria-labelledby="design-title">
+      <div class="section-head"><h2 id="design-title">Design controls</h2></div>
+      <form id="design-form" novalidate autocomplete="off">
+        <fieldset><legend>Truss geometry</legend>
+          <label class="field">Side truss<select id="pattern"><option value="pratt">Pratt</option><option value="howe">Howe</option><option value="warren">Warren</option></select></label>
+          <div class="pairs">
+            <label class="field">Bays per side<select id="bays"><option>5</option><option selected>7</option><option>9</option></select></label>
+            <label class="field">Truss height <span>mm</span><input type="number" id="height" min="22" max="110" step="any" required></label>
+            <label class="field">Roadbed length <span>mm</span><input type="number" id="length" min="300" max="365" step="any" required></label>
+            <label class="field">Inside width <span>mm</span><input type="number" id="width" min="40" max="88" step="any" required></label>
+          </div>
+          <label class="field">Load bearer spacing <span>mm, center to center</span><input type="number" id="seats" min="14" max="45" step="any" required></label>
+          <label class="field">Top cross-bracing<select id="bracing"><option value="every">Every top joint</option><option value="alternate">Every other top joint</option></select></label>
+        </fieldset>
+        <fieldset><legend>Wood and stock</legend>
+          <label class="field">Wood starting values<select id="wood"><option value="basswood">Basswood</option><option value="balsa">Balsa</option><option value="custom">Custom stock</option></select></label>
+          <div class="pairs"><label class="field">Top / bottom chords<select id="chord"></select></label><label class="field">Diagonals / ties<select id="web"></select></label></div>
+          <label class="field">Floor crosspieces<select id="floor"></select></label>
+          <label class="field">Dry glue allowance <span>g, whole bridge</span><input id="glue" type="number" min="0" max="100" step="any" required></label>
+          <details><summary>Stock and joint test values</summary>
+            <p class="hint">The presets are classroom estimates for straight-grained wood. Replace them with data for your sticks and glue joints.</p>
+            <label class="field">Single connection capacity <span>lbf</span><input id="joint" type="number" min=".1" max="200" step="any" required></label>
+            <label class="field">Wood density <span>kg/m³</span><input id="density" type="number" min="50" max="1200" step="any" required></label>
+            <label class="field">Elastic modulus E <span>MPa</span><input id="modulus" type="number" min="100" max="30000" step="any" required></label>
+            <div class="pairs"><label class="field">Tension <span>MPa</span><input id="tension" type="number" min=".2" max="250" step="any" required></label>
+            <label class="field">Compression <span>MPa</span><input id="crush" type="number" min=".2" max="150" step="any" required></label>
+            <label class="field">Bending <span>MPa</span><input id="bend" type="number" min=".2" max="250" step="any" required></label>
+            <label class="field">Shear <span>MPa</span><input id="shear" type="number" min=".1" max="50" step="any" required></label></div>
+            <p class="hint">Weigh a sample stick. Density (kg/m³) = mass (g) × 1,000,000 ÷ volume (mm³). Use the peak load from a spare glued connection for the joint capacity.</p>
+          </details>
+        </fieldset>
+      </form>
+    </section>
+    <div class="workspace">
+      <section class="drawing" aria-labelledby="draw-title">
+        <div class="drawhead"><div><p class="kicker">Drawing board</p><h2 id="draw-title">Pratt truss</h2></div>
+          <div class="tabs" aria-label="Drawing view" role="group"><button data-view="iso" aria-pressed="true">3D</button><button data-view="side" aria-pressed="false">Side</button><button data-view="top" aria-pressed="false">Top</button><button data-view="front" aria-pressed="false">Front</button></div>
+        </div>
+        <div class="canvas"><svg id="bridge-drawing" viewBox="0 0 700 292" role="img" aria-label="Bridge model"><title id="figure-title">Bridge model</title><desc id="figure-desc"></desc><g id="scene"></g></svg></div>
+        <div class="key"><span><i class="line tension"></i>Tension</span><span><i class="line compression"></i>Compression</span><span><i class="line zero"></i>Zero force</span><span><i class="plate"></i>Load plate</span></div>
+        <p id="draw-caption"></p>
+      </section>
+      <section class="loadbar panel" aria-label="Virtual load test">
+        <div class="loadrow"><label for="load">Virtual test load</label><output id="applied" for="load"></output></div>
+        <input id="load" type="range" min="0" max="100" step="0.25" value="5" aria-label="Virtual test load in pounds">
+        <p id="load-readout"></p><label id="ghost-wrap" hidden><input type="checkbox" id="ghost"> Overlay the deflected side truss</label>
+      </section>
+      <div id="form-message" class="message" role="status"></div>
+      <section class="results" aria-labelledby="results-title"><h2 id="results-title">Predicted performance</h2>
+        <div class="metric-grid">
+          <div class="metric featured"><h3>Efficiency rating</h3><strong id="m-score">—</strong><small>load (lb) × 454 ÷ mass (g)</small></div>
+          <div class="metric"><h3>Bridge mass</h3><strong id="m-mass">—</strong><small>wood mass + dry glue</small></div>
+          <div class="metric"><h3>Load limit</h3><strong id="m-cap">—</strong><small>first modeled limit reached</small></div>
+        </div>
+        <div class="limit-note" id="limit-note"></div>
+      </section>
+    </div>
+  </div>
+  <div class="analysis-grid">
+    <section class="panel inspect"><div class="section-head"><h2>Inspect a member</h2></div>
+      <p class="hint">Pick a stick in the 3D or side view, or select it here. The forces use your virtual test load.</p>
+      <label class="field">Side-truss member<select id="member"></select></label>
+      <div id="member-result" class="member-result"></div>
+      <details><summary>Show the calculations</summary><div class="worked" id="work"></div></details>
+      <details><summary>Wood takeoff</summary><p class="hint">Centerline estimates for both sides and the crosspieces. Allow for your joint cuts and stock waste when buying wood.</p><div id="takeoff"></div></details>
+    </section>
+    <section class="panel"><div class="section-head"><h2>Compare designs</h2></div>
+      <p class="hint">Pin a starting design. Change one feature and compare how much load each gram can carry.</p>
+      <div id="compare-table"></div><div class="actions"><button id="pin" class="primary">Pin current design</button><button id="restore" hidden>Restore pinned design</button></div>
+      <p class="hint" id="pin-msg" role="status"></p>
+      <details><summary>Compare all three trusses</summary><p class="hint">Each row uses your current wood, stock sizes, roadbed and bracing.</p><div id="patterns"></div></details>
+      <details><summary>Find efficient geometry</summary><p class="hint">Try all three trusses with 5, 7 and 9 bays at heights of 25, 40, 55, 70, 85 and 100 mm, plus your current height. Wood, stock sizes, roadbed and bracing stay fixed. The search ranks designs that pass the modeled fit checks.</p><button id="search-designs" type="button">Compare geometry options</button><div id="search-results" aria-live="polite"></div></details>
+    </section>
+    <section class="panel"><div class="section-head"><h2>Contest fit check</h2></div>
+      <p class="hint" id="fit-summary"></p><ul class="checks" id="checks"></ul>
+      <details><summary>Before taking it to contest</summary>
+        <ul class="bullets"><li>Use individual wood members up to 3/16″ × 3/16″ and commercial glue. Tension members must also be wood.</li><li>Keep daylight at corners. The rules prohibit solid gussets, laminated members, particle board, joint wraps, splines, dowels and coatings.</li><li>Keep the roadbed open and the bridge symmetric side-to-side and end-to-end. Outriggers added only for width are prohibited.</li><li>Fit the 50 × 50 × 10 mm block and insert the Ø13 mm upper rod. An optional substructure must clear the Ø25 mm lower rod, fit within 270 mm length and stay within 75 mm below the roadbed top.</li><li>Check that the roadbed remains supported as it deflects and fits the actual tester. Judges use the conference scale and test machine.</li><li>The contestant builds the bridge before the conference and brings a dimensioned front, top and side scale drawing. Check the printed drawing against the finished build.</li></ul>
+        <p class="hint"><a href="https://skillsusanebraska.org/wp-content/uploads/2021/12/Bridge-Building_12.2021.pdf">SkillsUSA Nebraska Bridge Building rules (PDF)</a></p>
+      </details>
+    </section>
+    <section class="panel"><div class="section-head"><h2>Score a real test</h2></div>
+      <p class="hint">Enter the scale weight and maximum load your built bridge actually carried. Judges add up to 20 drawing points. The lighter bridge wins a tie.</p>
+      <form id="score-form" novalidate autocomplete="off"><div class="pairs"><label class="field">Peak load <span>lb</span><input type="number" min="0" step="any" id="actual-load" placeholder="e.g. 43"></label><label class="field">Bridge mass <span>g</span><input type="number" min="0" step="any" id="actual-mass" placeholder="e.g. 49"></label><label class="field">Drawing points <span>0–20</span><input type="number" min="0" max="20" step="any" id="actual-points" placeholder="Optional"></label><label class="field">Deflection <span>mm</span><input type="number" min="0" step="any" id="actual-drop" placeholder="Optional"></label></div></form>
+      <p id="actual-score" class="real-score" role="status"></p>
+    </section>
+  </div>
+  <details class="method"><summary>How the bridge model works</summary>
+    <p>The two identical side trusses have pin-jointed members and rest on a pin and a roller at the inside edges of a 300 mm gap. Two floor crosspieces directly beneath the loading plate share the total force. Each of their four ends delivers one quarter of the total load to a side-truss joint.</p>
+    <p>The stiffness calculation uses each stick’s area, length and elastic modulus. Tension can break the wood or its connection. Compression can crush or buckle a stick. Top chords use the longer of their own length and their distance between lateral braces. The transverse floor beams are also checked for bending, shear and connection load. Roadbed deflection is limited conservatively to 20 mm from its unloaded position.</p>
+    <p>These templates have an open roadbed and all trusswork above it. They assume straight square stock, equal load sharing across the 50 mm plate, stiff lateral braces and sound connections. Warped sticks, twisting, glue peeling, local indentation and self-weight stresses are outside this model. A measured test helps reveal which assumption matters for your build.</p>
+    <p class="refs"><a href="https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr282/fpl_gtr282.pdf">USDA Wood Handbook, chapter 5</a> · <a href="https://ocw.mit.edu/courses/16-20-structural-mechanics-fall-2002/3b23795511db23968351d780075760c0_ho5.pdf">MIT column buckling notes</a> · <a href="https://courses.grainger.illinois.edu/tam251/fa2016/BeamDeflectionTables.pdf">Illinois beam deflection tables</a></p>
+  </details>
+</main>
+<section id="print-sheet" aria-label="Scale drawing for printing"><header><div><p>CREEK VALLEY SCHOOLS · BRIDGE DESIGN LAB</p><h1 id="sheet-title">Wood truss bridge</h1></div><span>Name __________________<br>Date ___________________</span></header><svg id="paper-drawing" viewBox="0 0 500 315" role="img" aria-label="Dimensioned side, top and front views"></svg><p id="sheet-info"></p></section>
+<script>
+// Lengths in mm, forces in N, stresses in N/mm², density in kg/m³.
+const SPAN = 300;
+const PLATE = 50;
+const LBF = 4.4482216152605;
+const EPS = 1e-8;
+const patterns = {pratt: 'Pratt', howe: 'Howe', warren: 'Warren'};
+const stocks = [
+  [1.5875, '1/16″'], [2.38125, '3/32″'], [3.175, '1/8″'],
+  [3.96875, '5/32″'], [4.7625, '3/16″']
+];
+const woods = {
+  basswood: {density: 415, modulus: 10000, tension: 48, crush: 30, bend: 60, shear: 6},
+  balsa: {density: 160, modulus: 3200, tension: 18, crush: 12, bend: 20, shear: 2}
+};
+const starter = {
+  pattern: 'pratt', bays: 7, height: 55, length: 325, width: 54, seats: 34,
+  chord: 3.175, web: 2.38125, floor: 4.7625, bracing: 'every',
+  wood: 'basswood', glue: 2.5, joint: 12, load: 5, ...woods.basswood
+};
+// Bounds below are the range of this design tool. Contest limits are checked separately.
+const bounds = {
+  height: [22, 110], length: [300, 365], width: [40, 88], seats: [14, 45],
+  glue: [0, 100], joint: [0.1, 200], density: [50, 1200], modulus: [100, 30000],
+  tension: [0.2, 250], crush: [0.2, 150], bend: [0.2, 250], shear: [0.1, 50], load: [0, 100]
+};
+const stockName = size => stocks.find(([s]) => Math.abs(s - size) < EPS)[1];
+const roundText = (value, digits = 2) => new Intl.NumberFormat('en-US', {
+  maximumFractionDigits: digits
+}).format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value);
+
+function validate(d) {
+  for (const [key, [lo, hi]] of Object.entries(bounds)) {
+    if (!Number.isFinite(d[key]) || d[key] < lo || d[key] > hi) return key;
+  }
+  if (!Object.hasOwn(patterns, d.pattern)) return 'pattern';
+  if (![5, 7, 9].includes(d.bays)) return 'bays';
+  if (!['every', 'alternate'].includes(d.bracing)) return 'bracing';
+  for (const key of ['chord', 'web', 'floor']) {
+    if (!stocks.some(([s]) => s === d[key])) return key;
+  }
+  return '';
+}
+
+function geometry(d) {
+  const nodes = [], members = [], bottom = [], top = [];
+  const node = (x, y) => { nodes.push({x, y}); return nodes.length - 1; };
+  function add(a, b, group, tag) {
+    const dx = nodes[b].x - nodes[a].x, dy = nodes[b].y - nodes[a].y;
+    const length = Math.hypot(dx, dy);
+    const size = group === 'chord' ? d.chord : d.web;
+    members.push({a, b, group, tag, length, size, area: size ** 2,
+      cx: dx / length, cy: dy / length, unbraced: length, id: 'M' + (members.length + 1)});
+  }
+  const half = (d.bays - 1) / 2, inner = (SPAN - d.seats) / 2, outerBay = inner / half;
+  for (let i = 0; i <= d.bays; i++) {
+    const x = i <= half ? i * outerBay : SPAN - (d.bays - i) * outerBay;
+    bottom.push(node(x, 0));
+  }
+  for (let i = 0; i < d.bays; i++) add(bottom[i], bottom[i+1], 'chord', 'Bottom chord');
+  if (d.pattern === 'warren') {
+    for (let i = 0; i < d.bays; i++) {
+      const t = node((nodes[bottom[i]].x + nodes[bottom[i+1]].x) / 2, d.height);
+      top.push(t);
+      add(bottom[i], t, 'web', 'Diagonal'); add(t, bottom[i+1], 'web', 'Diagonal');
+    }
+  } else {
+    const above = bottom.map(b => node(nodes[b].x, d.height));
+    const crown = node(SPAN / 2, d.height);
+    top.push(...above.slice(0, half + 1), crown, ...above.slice(half + 1));
+    for (let i = 0; i < bottom.length; i++) add(bottom[i], above[i], 'web', 'Vertical');
+    for (let i = 0; i < d.bays; i++) {
+      if (i === half) {
+        add(bottom[i], crown, 'web', 'Center diagonal');
+        add(crown, bottom[i+1], 'web', 'Center diagonal');
+      } else {
+        const downRight = (i < half) === (d.pattern === 'pratt');
+        add(downRight ? above[i] : bottom[i], downRight ? bottom[i+1] : above[i+1], 'web', 'Diagonal');
+      }
+    }
+  }
+  const anchors = top.filter((_, i) => d.bracing === 'every' || i % 2 === 0 || i === top.length - 1);
+  const anchorX = anchors.map(k => nodes[k].x);
+  for (let i = 1; i < top.length; i++) {
+    add(top[i-1], top[i], 'chord', 'Top chord');
+    const m = members[members.length - 1];
+    const mid = (nodes[m.a].x + nodes[m.b].x) / 2;
+    const end = anchorX.findIndex(x => x > mid);
+    m.unbraced = Math.max(m.length, anchorX[end] - anchorX[end-1]);
+  }
+  const sideWidth = Math.max(d.web, d.chord);
+  const centers = d.width + sideWidth, beamLength = centers + d.chord;
+  const overhang = (d.length - SPAN) / 2;
+  const seats = [bottom[half], bottom[half+1]];
+  const floorX = bottom.map(i => nodes[i].x);
+  const parts = [];
+  const part = (label, family, side, length, count) => {
+    if (length > EPS) parts.push({label, family, size:side, length, count, volume: side**2 * length * count});
+  };
+  for (const m of members) part(m.tag, 'Side trusses', m.size, m.length, 2);
+  part('Roadbed rail extensions', 'Side trusses', d.chord, overhang, 4);
+  // For short roadbeds the support crosspiece also serves as the end crosspiece.
+  if (overhang >= d.floor * 1.5) {
+    floorX.unshift(-overhang + d.floor/2);
+    floorX.push(SPAN + overhang - d.floor/2);
+  }
+  part('Floor crosspieces', 'Roadbed', d.floor, beamLength, floorX.length);
+  part('Top ties', 'Top bracing', d.web, centers, anchorX.length);
+  for (let i = 1; i < anchorX.length; i++) {
+    part('Top X braces', 'Top bracing', d.web, Math.hypot(centers, anchorX[i]-anchorX[i-1]), 2);
+  }
+  return {nodes, members, bottom, top, anchors, anchorX, floorX, seats, centers, outerBay,
+    sideWidth, beamLength, overhang, parts};
+}
+
+function solveLinear(matrix, rhs) {
+  const n = rhs.length;
+  for (let c = 0; c < n; c++) {
+    let pivot = c;
+    for (let i = c + 1; i < n; i++) if (Math.abs(matrix[i][c]) > Math.abs(matrix[pivot][c])) pivot = i;
+    if (Math.abs(matrix[pivot][c]) < 1e-9) throw Error('This truss cannot resist the test load.');
+    [matrix[c], matrix[pivot]] = [matrix[pivot], matrix[c]];
+    [rhs[c], rhs[pivot]] = [rhs[pivot], rhs[c]];
+    for (let i = c + 1; i < n; i++) {
+      const f = matrix[i][c] / matrix[c][c];
+      if (f === 0) continue;
+      for (let j = c + 1; j < n; j++) matrix[i][j] -= f * matrix[c][j];
+      rhs[i] -= f * rhs[c];
+    }
+  }
+  const x = new Float64Array(n);
+  for (let i = n-1; i >= 0; i--) {
+    let v = rhs[i];
+    for (let j = i+1; j < n; j++) v -= matrix[i][j] * x[j];
+    x[i] = v / matrix[i][i];
+  }
+  return x;
+}
+
+function unitTruss(g, d) {
+  const n = g.nodes.length * 2;
+  const k = Array.from({length:n}, () => new Float64Array(n));
+  for (const m of g.members) {
+    const v = [-m.cx, -m.cy, m.cx, m.cy];
+    const ids = [2*m.a, 2*m.a+1, 2*m.b, 2*m.b+1];
+    const ea = d.modulus * m.area / m.length;
+    ids.forEach((i, a) => ids.forEach((j, b) => { k[i][j] += ea * v[a] * v[b]; }));
+  }
+  const f = new Float64Array(n);
+  for (const i of g.seats) f[2*i+1] = -0.25; // Two beams share 1 N, each spanning two sides.
+  const fixed = [g.bottom[0]*2, g.bottom[0]*2+1, g.bottom[g.bottom.length-1]*2+1];
+  const free = Array.from({length:n}, (_, i) => i).filter(i => !fixed.includes(i));
+  const solution = solveLinear(free.map(i => Float64Array.from(free, j => k[i][j])),
+    Float64Array.from(free, i => f[i]));
+  const u = new Float64Array(n);
+  free.forEach((i, j) => {u[i] = solution[j];});
+  for (const m of g.members) {
+    const extension = (u[2*m.b]-u[2*m.a])*m.cx + (u[2*m.b+1]-u[2*m.a+1])*m.cy;
+    m.factor = d.modulus * m.area / m.length * extension;
+    if (Math.abs(m.factor) < EPS) m.factor = 0;
+    m.kind = m.factor > 0 ? 'Tension' : m.factor < 0 ? 'Compression' : 'Zero force';
+    m.euler = Math.PI**2 * d.modulus * (m.size**4/12) / m.unbraced**2;
+    const strength = m.factor >= 0 ? d.tension : d.crush;
+    const limits = [{name:m.factor >= 0 ? 'wood tension' : 'wood crushing',force:strength*m.area},
+      {name:'glue joint',force:d.joint*LBF}];
+    if (m.factor < 0) limits.push({name:'buckling',force:m.euler});
+    const weakest = limits.reduce((a,b) => a.force <= b.force ? a : b);
+    m.capacity = weakest.force; m.mode = weakest.name;
+    m.bridgeLimit = m.factor === 0 ? Infinity : m.capacity / Math.abs(m.factor);
+  }
+  return u;
+}
+
+function analyze(d) {
+  const invalid = validate(d);
+  if (invalid) throw Error('Check the design value for ' + invalid + '.');
+  const g = geometry(d), u = unitTruss(g, d);
+  const volume = g.parts.reduce((sum, p) => sum + p.volume, 0);
+  const woodMass = volume * d.density / 1e6;
+  const mass = woodMass + d.glue;
+  const W = g.centers, a = Math.min(PLATE, W), I = d.floor**4/12;
+  // Each bearer carries half the total load, spread over a centered strip of width a.
+  const momentPerN = (2*W-a)/16;
+  const bearerFlex = (8*W**3 - 4*W*a**2 + a**3) / (768*d.modulus*I);
+  const seatDrop = -u[2*g.seats[0]+1];
+  const trussDrop = Math.max(...g.bottom.map(i => -u[2*i+1]));
+  const drop = Math.max(trussDrop, seatDrop + bearerFlex);
+  const limitingMember = g.members.reduce((a,b) => a.bridgeLimit <= b.bridgeLimit ? a : b);
+  const limits = [
+    {name:limitingMember.tag+' · '+limitingMember.mode, key:'side', cap:limitingMember.bridgeLimit},
+    {name:'Load bearers · bending', key:'bend', cap:d.bend*(d.floor**3/6)/momentPerN},
+    {name:'Load bearers · shear', key:'shear', cap:4*(2/3)*d.floor**2*d.shear},
+    {name:'Load bearer connections', key:'joint', cap:4*d.joint*LBF},
+    {name:'Roadbed deflection', key:'deflect', cap:20/drop}
+  ];
+  const limit = limits.reduce((a,b) => a.cap <= b.cap ? a : b);
+  const lbs = limit.cap / LBF;
+  const clearRod = d.seats - d.floor, bedDepth = d.chord + d.floor;
+  const fits = d.width >= PLATE && clearRod >= 13 && d.seats + d.floor <= PLATE &&
+    g.overhang > 0;
+  const ruleOK = fits && d.length >= 305 && d.length <= 350 && mass <= 100+EPS && bedDepth <= 9.525+EPS;
+  return {g, u, volume, mass, woodMass, clearRod, bedDepth, fits, ruleOK, W, a, I, momentPerN,
+    bearerFlex, seatDrop, trussDrop, drop, limitingMember, limits, limit, lbs,
+    rating: lbs * 454 / mass};
+}
+
+const palette = {tension:'#62e1ce', compression:'#ff9778', zero:'#8397a2',
+  timber:'#bdab86', brace:'#899da7', gold:'#ffd06c', white:'#eef3ed', dim:'#aac3cd'};
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+const xy = p => p.map(v => Number(v.toFixed(3))).join(',');
+function line(p,q,color,width=1,attrs='') {
+  return '<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="'+color+'" stroke-width="'+width+'" '+attrs+'/>';
+}
+function poly(points, fill, stroke, width=1, attrs='') {
+  return '<polygon points="'+points.map(xy).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" '+attrs+'/>';
+}
+function dot(p,r,fill) {return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'"/>';}
+function label(x,y,t,opts={}) {
+  return '<text x="'+x+'" y="'+y+'" fill="'+(opts.color||palette.dim)+'" font-size="'+(opts.size||12)+
+    '" text-anchor="'+(opts.align||'middle')+'" font-family="Arial, sans-serif" '+(opts.extra||'')+'>'+esc(t)+'</text>';
+}
+function dimH(x1,x2,y,t,scale=1) {
+  const c=palette.dim, tick=4*scale;
+  return line([x1,y],[x2,y],c,0.8*scale)+line([x1,y-tick],[x1,y+tick],c,scale)+
+    line([x2,y-tick],[x2,y+tick],c,scale)+label((x1+x2)/2,y-5*scale,t,{size:11*scale});
+}
+function dimV(x,y1,y2,t,scale=1) {
+  const c=palette.dim, tick=4*scale, mid=(y1+y2)/2;
+  return line([x,y1],[x,y2],c,0.8*scale)+line([x-tick,y1],[x+tick,y1],c,scale)+
+    line([x-tick,y2],[x+tick,y2],c,scale)+label(x-5*scale,mid,t,{size:11*scale,
+      extra:'transform="rotate(-90 '+(x-5*scale)+' '+mid+')"'}); 
+}
+function downward(x,tip,length,text) {
+  const y=tip-length, c=palette.gold;
+  return line([x,y],[x,tip-5],c,2)+poly([[x-4.5,tip-8],[x,tip],[x+4.5,tip-8]],c,c)+
+    label(x,y-7,text,{color:c,size:13});
+}
+function seatSymbol(x,y,roller=false) {
+  const c='#9bb9c5';
+  return poly([[x,y],[x-8,y+12],[x+8,y+12]],'none',c,1.3)+
+    (roller?dot([x-4,y+15],2,c)+dot([x+4,y+15],2,c):'')+
+    line([x-12,y+(roller?18:14)],[x+12,y+(roller?18:14)],c,1.2);
+}
+function memberInk(m) {
+  if (m.kind==='Compression') return {color:palette.compression,dash:'stroke-dasharray="7 3"'};
+  if (m.kind==='Tension') return {color:palette.tension,dash:''};
+  return {color:palette.zero,dash:'stroke-dasharray="2 3"'};
+}
+function drawMember(m,p,q,selected,dimmed=false) {
+  const ink=memberInk(m), w=m.group==='chord'?4.3:3;
+  const isSelected=m.id===selected && !dimmed;
+  const outer=isSelected?line(p,q,palette.white,w+4,'opacity=".87"'):'';
+  return '<g '+(dimmed?'opacity=".45"':'data-member="'+m.id+'" class="pick-member"')+'>'+
+    '<title>'+esc(m.id+' · '+m.tag+' · '+m.kind)+'</title>'+outer+
+    line(p,q,ink.color,w,ink.dash+' stroke-linecap="round"')+
+    (dimmed?'':line(p,q,'transparent',13,'pointer-events="stroke"'))+'</g>';
+}
+function plateModel(d,r,P) {
+  const top=d.chord/2+d.floor, z=r.W/2, left=SPAN/2-25, right=SPAN/2+25;
+  const corners=y=>[P(left,y,z-25),P(right,y,z-25),P(right,y,z+25),P(left,y,z+25)];
+  const b=corners(top), t=corners(top+10);
+  return poly([b[0],b[1],t[1],t[0]],'#87672d',palette.gold,0.9)+
+    poly([b[1],b[2],t[2],t[1]],'#9b7837',palette.gold,0.9)+
+    poly(t,'#d1aa58',palette.gold,1);
+}
+function drawIso(d,r,selected) {
+  const g=r.g, W=r.W;
+  const zoom=Math.min(1.55, (685-96)/(d.length+.64*W), (262-18)/(d.height+.34*W+35));
+  const start=350-(SPAN/2+.31*W)*zoom, baseline=211+(d.height-55)*.40;
+  const P=(x,y,z)=>[start+(x+.62*z)*zoom, baseline-(y+.34*z)*zoom];
+  const pt=(i,z)=>P(g.nodes[i].x,g.nodes[i].y,z);
+  const roadHalf=d.chord/2;
+  let s='';
+  for (const [a,b] of [[-Math.max(g.overhang,14),0],[SPAN,SPAN+Math.max(g.overhang,14)]]) {
+    s+=poly([P(a,-roadHalf,-9),P(b,-roadHalf,-9),P(b,-roadHalf,W+8),P(a,-roadHalf,W+8)],
+      '#28424b','#637f8b',1);
+    s+=poly([P(a,-roadHalf,-9),P(b,-roadHalf,-9),P(b,-roadHalf-8,-9),P(a,-roadHalf-8,-9)],
+      '#20343d','#54717e',.8);
+  }
+  for (const m of g.members) s+=drawMember(m,pt(m.a,W),pt(m.b,W),null,true);
+  for (const z of [W,0]) s+=line(P(-g.overhang,0,z),P(SPAN+g.overhang,0,z),palette.timber,2.2);
+  for (const x of g.floorX) {
+    const loaded=g.seats.some(i=>Math.abs(g.nodes[i].x-x)<EPS);
+    s+=line(P(x,roadHalf+d.floor/2,-d.chord/2),P(x,roadHalf+d.floor/2,W+d.chord/2),
+      loaded?palette.gold:palette.timber,Math.max(2.3,d.floor*.83));
+  }
+  const deck=d.chord/2+d.floor;
+  s+=line(P(150,deck, W/2),P(150,-23,W/2),palette.gold,2.4,'stroke-dasharray="5 3"');
+  s+=plateModel(d,r,P);
+  for (let i=0;i<g.anchorX.length;i++) {
+    const x=g.anchorX[i];
+    s+=line(P(x,d.height,0),P(x,d.height,W),palette.brace,2.2);
+    if (i) {
+      const prev=g.anchorX[i-1];
+      s+=line(P(prev,d.height,0),P(x,d.height,W),palette.brace,1.45);
+      s+=line(P(prev,d.height,W),P(x,d.height,0),palette.brace,1.45);
+    }
+  }
+  for (const m of g.members) s+=drawMember(m,pt(m.a,0),pt(m.b,0),selected);
+  for (const n of g.nodes) s+=dot(P(n.x,n.y,0),2.6,'#d8e3df');
+  const rp=P(150,-23,W/2);
+  s+=downward(rp[0],rp[1]+15,15,'');
+  s+=label(rp[0]+15,rp[1]-1,roundText(d.load,2)+' lb pull',{align:'start',color:palette.gold,size:12});
+  const a=P(0,0,0), b=P(SPAN,0,0);
+  s+=dimH(a[0],b[0],Math.min(286,baseline+59),'300 mm test gap');
+  return s;
+}
+function drawSide(d,r,selected,deflect) {
+  const g=r.g, k=Math.min(1.58,560/d.length,166/d.height), x0=342-SPAN*k/2, base=218;
+  const P=(x,y)=>[x0+x*k,base-y*k];
+  const pos=i=>P(g.nodes[i].x,g.nodes[i].y);
+  let s=dimH(P(-g.overhang,0)[0],P(SPAN+g.overhang,0)[0],270,roundText(d.length)+' mm roadbed');
+  s+=seatSymbol(x0,base+4)+seatSymbol(P(SPAN,0)[0],base+4,true);
+  s+=line(P(-g.overhang,0),P(SPAN+g.overhang,0),palette.timber,3);
+  for (const m of g.members) s+=drawMember(m,pos(m.a),pos(m.b),selected);
+  for (const n of g.nodes) s+=dot(P(n.x,n.y),2.7,'#d8e3df');
+  for (const i of g.seats) {
+    const p=pos(i);
+    s+=line([p[0],p[1]-4],[p[0],p[1]-21],palette.gold,1.6)+
+      poly([[p[0]-3,p[1]-9],[p[0],p[1]-3],[p[0]+3,p[1]-9]],palette.gold,palette.gold);
+  }
+  const top=d.chord/2+d.floor;
+  s+=poly([P(125,top),P(175,top),P(175,top+10),P(125,top+10)],'#b59449',palette.gold,1,'opacity=".82"');
+  s+=dimV(x0-30,base,base-d.height*k,roundText(d.height)+' mm');
+  if (deflect && d.load>0) {
+    const applied=Math.min(d.load*LBF,r.limit.cap);
+    const largest=Math.max(...Array.from(r.u,Math.abs))*applied;
+    const mult=Math.min(20,24/Math.max(0.001,largest*k));
+    const displaced=i=>P(g.nodes[i].x+r.u[2*i]*applied*mult,g.nodes[i].y+r.u[2*i+1]*applied*mult);
+    for (const m of g.members) s+=line(displaced(m.a),displaced(m.b),'#f4f7ed',1.25,'stroke-dasharray="4 3" pointer-events="none"');
+    s+=label(675,22,'Deflection ×'+roundText(mult,1)+(d.load*LBF>r.limit.cap?' at estimated limit':''),{align:'end',size:12,color:palette.white});
+  }
+  return s;
+}
+function drawPlan(d,r) {
+  const g=r.g, k=Math.min(1.55,544/d.length), x0=342-SPAN*k/2, mid=143;
+  const P=(x,z)=>[x0+x*k,mid+z*k], z=r.W/2;
+  let s='';
+  for (const sign of [-1,1]) s+=line(P(-g.overhang,sign*z),P(SPAN+g.overhang,sign*z),palette.timber,d.chord*k);
+  for (const x of g.floorX) s+=line(P(x,-g.beamLength/2),P(x,g.beamLength/2),palette.timber,d.floor*k);
+  s+=poly([P(125,-25),P(175,-25),P(175,25),P(125,25)],'#a17d3c',palette.gold,1.7,'fill-opacity=".5"');
+  s+=dot(P(150,0),6.5*k,'#f9cb69');
+  const c='#8ba4b0', dash='stroke-dasharray="5 4" opacity=".7"';
+  g.anchorX.forEach((x,i)=>{
+    s+=line(P(x,-z),P(x,z),c,1.1,dash);
+    if (i) s+=line(P(g.anchorX[i-1],-z),P(x,z),c,1.1,dash)+line(P(g.anchorX[i-1],z),P(x,-z),c,1.1,dash);
+  });
+  s+=dimH(P(0,0)[0],P(SPAN,0)[0],mid+k*z+37,'300 mm gap');
+  s+=dimV(P(-g.overhang,0)[0]-20,mid-d.width*k/2,mid+d.width*k/2,roundText(d.width)+' mm clear');
+  s+=label(350,35,'50 × 50 mm load plate · Ø13 mm rod',{color:palette.gold});
+  return s;
+}
+function drawFront(d,r) {
+  const g=r.g, k=Math.min(1.65,147/d.height), mid=350, base=206, z=r.W/2;
+  const P=(v,y)=>[mid+v*k,base-y*k];
+  let s='';
+  for (const v of [-z,z]) s+=line(P(v,0),P(v,d.height),palette.timber,Math.max(4,d.web*k));
+  s+=line(P(-z,d.height),P(z,d.height),palette.brace,Math.max(3,d.web*k));
+  const top=d.chord/2+d.floor;
+  s+=line(P(-g.beamLength/2,top-d.floor/2),P(g.beamLength/2,top-d.floor/2),palette.timber,d.floor*k);
+  s+=poly([P(-25,top),P(25,top),P(25,top+10),P(-25,top+10)],'#a17d3c',palette.gold,1.5);
+  s+=line(P(0,top+1),P(0,-12),palette.gold,13*k,'opacity=".59"');
+  s+=line(P(0,-12),P(0,-23),palette.gold,25*k,'opacity=".39"');
+  s+=dimH(P(-d.width/2,0)[0],P(d.width/2,0)[0],base+53,roundText(d.width)+' mm clear');
+  s+=dimV(P(-z,0)[0]-31,base,base-d.height*k,roundText(d.height)+' mm');
+  s+=label(mid,29,'End projection · rods centered',{color:palette.gold});
+  return s;
+}
+
+function printDrawing(d,r) {
+  const g=r.g, ink='#263a41', fine='#546970', light='#acb7b7', gold='#87570f';
+  const px=x=>48+x, sideY=y=>138-y, planY=z=>236+z, endX=z=>434+z;
+  const W=r.W/2, lo=-g.overhang, hi=SPAN+g.overhang, deck=d.chord/2+d.floor;
+  const rule=(p,q,c=ink,w=.7,a='')=>line(p,q,c,w,a);
+  const note=(x,y,t,size=4.6,align='middle')=>label(x,y,t,{color:ink,size:Math.max(5.2,size),align});
+  function hdim(x1,x2,y,t) {
+    return rule([x1,y],[x2,y],fine,.38)+rule([x1,y-1.8],[x1,y+1.8],fine,.45)+
+      rule([x2,y-1.8],[x2,y+1.8],fine,.45)+note((x1+x2)/2,y-2,t,4.1);
+  }
+  function vdim(x,y1,y2,t) {
+    const mid=(y1+y2)/2;
+    return rule([x,y1],[x,y2],fine,.38)+rule([x-2,y1],[x+2,y1],fine,.45)+
+      rule([x-2,y2],[x+2,y2],fine,.45)+label(x-2,mid,t,{color:ink,size:5.2,extra:'transform="rotate(-90 '+(x-2)+' '+mid+')"'}); 
+  }
+  let s=note(12,13,'SIDE ELEVATION',6,'start')+note(380,13,'FRONT / END',6,'start');
+  for (const m of g.members) {
+    const a=g.nodes[m.a], b=g.nodes[m.b];
+    s+=rule([px(a.x),sideY(a.y)],[px(b.x),sideY(b.y)],ink,m.size);
+  }
+  s+=rule([px(lo),sideY(0)],[px(hi),sideY(0)],ink,d.chord);
+  for(const x of g.floorX) s+=rule([px(x),sideY(d.chord/2)],[px(x),sideY(deck)],ink,d.floor);
+  const platePts=[[125,deck],[175,deck],[175,deck+10],[125,deck+10]];
+  s+=poly(platePts.map(([x,y])=>[px(x),sideY(y)]),'none',gold,.55,'stroke-dasharray="2 1"');
+  const base=sideY(-d.chord/2);
+  s+=rule([px(lo)-3,base],[px(0),base],fine,.65)+rule([px(SPAN),base],[px(hi)+3,base],fine,.65);
+  s+=hdim(px(0),px(SPAN),151,'300 platform gap')+hdim(px(lo),px(hi),161,roundText(d.length)+' roadbed');
+  s+=vdim(10,sideY(d.height),sideY(0),roundText(d.height)+' chord centers');
+  s+=note(12,180,'TOP / PLAN',6,'start');
+  for(const v of [-W,W]){
+    s+=rule([px(lo),planY(v)],[px(hi),planY(v)],ink,d.chord);
+    s+=rule([endX(v),sideY(0)],[endX(v),sideY(d.height)],ink,g.sideWidth);
+  }
+  for(const x of g.floorX) s+=rule([px(x),planY(-g.beamLength/2)],[px(x),planY(g.beamLength/2)],fine,d.floor);
+  const dash='stroke-dasharray="2 1"';
+  g.anchorX.forEach((x,i)=>{
+    s+=rule([px(x),planY(-W)],[px(x),planY(W)],light,.5,dash);
+    if(i) {
+      const p=g.anchorX[i-1];
+      s+=rule([px(p),planY(-W)],[px(x),planY(W)],light,.5,dash)+rule([px(p),planY(W)],[px(x),planY(-W)],light,.5,dash);
+    }
+  });
+  s+=poly([[125,-25],[175,-25],[175,25],[125,25]].map(([x,z])=>[px(x),planY(z)]),'none',gold,.65,dash);
+  s+='<circle cx="'+px(150)+'" cy="'+planY(0)+'" r="6.5" stroke="'+gold+'" stroke-width=".65" fill="none"/>';
+  const hy=planY(W)+10;
+  s+=hdim(px(0),px(g.outerBay),hy,roundText(g.outerBay)+' outer bay');
+  s+=hdim(px(150-d.seats/2),px(150+d.seats/2),hy,roundText(d.seats)+' seats c/c');
+  s+=rule([endX(-W),sideY(d.height)],[endX(W),sideY(d.height)],fine,d.web);
+  s+=rule([endX(-g.beamLength/2),sideY(deck-d.floor/2)],[endX(g.beamLength/2),sideY(deck-d.floor/2)],ink,d.floor);
+  s+=poly([[-25,deck],[25,deck],[25,deck+10],[-25,deck+10]].map(([z,y])=>[endX(z),sideY(y)]),'none',gold,.6,dash);
+  s+=hdim(endX(-d.width/2),endX(d.width/2),153,roundText(d.width)+' inside');
+  s+=hdim(endX(-W-g.sideWidth/2),endX(W+g.sideWidth/2),165,roundText(r.W+g.sideWidth)+' outside');
+  s+=note(374,194,'SQUARE STOCK',5,'start')+note(374,203,'Chords  '+stockName(d.chord),4.8,'start')+
+    note(374,212,'Webs / top ties  '+stockName(d.web),4.8,'start')+note(374,221,'Floor  '+stockName(d.floor),4.8,'start')+
+    note(374,234,'Roadbed depth  '+roundText(r.bedDepth,3)+' mm',4.5,'start')+
+    note(374,244,'Rod opening  '+roundText(r.clearRod,3)+' mm',4.5,'start')+
+    note(374,254,'Plate  50 × 50 × 10 mm',4.5,'start');
+  s+=rule([14,301],[114,301],ink,.8)+rule([14,298],[14,304],ink,.8)+rule([114,298],[114,304],ink,.8);
+  s+=note(64,310,'100 mm on bridge · check 50 mm on paper',4.1);
+  s+=note(490,307,'Dimensions in mm  /  Scale 1:2 at 100% print size',4.7,'end');
+  return s;
+}
+
+const el = id => document.getElementById(id);
+const n = roundText;
+const storageKey = 'cvs-bridge-design-v1';
+let view = 'iso', selectedId = '', current = null, result = null, pinned = null;
+let candidates = [];
+function remember(key, value) {
+  try { localStorage.setItem(storageKey + key, JSON.stringify(value)); } catch {}
+}
+function recall(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(storageKey + key));
+    return value && !validate(value) && ['basswood','balsa','custom'].includes(value.wood) ? value : null;
+  } catch { return null; }
+}
+function designToForm(d) {
+  for (const key of Object.keys(starter)) el(key).value = d[key];
+}
+function formDesign() {
+  const d = {};
+  for (const key of Object.keys(starter)) {
+    const input=el(key);
+    d[key] = typeof starter[key]==='number' ? (input.value.trim()===''?NaN:Number(input.value)) : input.value;
+  }
+  return d;
+}
+function table(headers,rows) {
+  return '<div class="table-wrap"><table><thead><tr>'+headers.map(t=>'<th scope="col">'+esc(t)+'</th>').join('')+
+    '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((v,i)=>i?'<td>'+esc(v)+'</td>':'<th scope="row">'+esc(v)+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function steps(items) {return items.map(([title,body])=>'<p><b>'+esc(title)+'</b>'+esc(body)+'</p>').join('');}
+function effectiveLoad(d,r) {return Math.min(d.load*LBF,r.limit.cap);}
+function draw() {
+  if (!current || !result) return;
+  const d=current,r=result;
+  const labels={iso:'3D oblique',side:'Side elevation',top:'Top plan',front:'Front elevation'};
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+  el('ghost-wrap').hidden=view!=='side';
+  el('figure-title').textContent=patterns[d.pattern]+' truss · '+labels[view];
+  const description={iso:'Solid turquoise members are in tension and dashed coral members are in compression under downward loading.',
+    side:'Solid lines show tension and dashed lines show compression in the loaded side truss.',
+    top:'The loading block rests across two central floor beams. The centered disk shows the upper rod.',
+    front:'The end view shows the clear width between the two trusses and the loading rods below the plate.'};
+  el('figure-desc').textContent=d.bays+' bays across a 300 mm gap. Height '+d.height+' mm, inside width '+d.width+' mm. '+description[view];
+  el('bridge-drawing').setAttribute('aria-label',el('figure-title').textContent+'. '+el('figure-desc').textContent);
+  el('draw-title').textContent=patterns[d.pattern]+' truss';
+  const scene={iso:()=>drawIso(d,r,selectedId),side:()=>drawSide(d,r,selectedId,el('ghost').checked&&r.fits),
+    top:()=>drawPlan(d,r),front:()=>drawFront(d,r)};
+  el('scene').innerHTML=scene[view]();
+  const m=r.g.members.find(m=>m.id===selectedId);
+  const captions={top:'Top view · Dashed lines show overhead bracing. The gold disk marks the Ø13 mm upper rod.',
+    front:'Front view · The 50 mm load plate rests across the roadbed. The lower rod hangs in open space.'};
+  el('draw-caption').textContent=captions[view] || (m && r.fits ?
+    m.id+' · '+m.tag+' · '+n(Math.abs(m.factor)*effectiveLoad(d,r)/LBF,2)+' lbf · '+m.kind.toLowerCase()+
+    ' under downward load. Select a stick to inspect it.' : 'Select a stick to inspect its geometry.');
+}
+function reportLoad(d,r) {
+  el('applied').textContent=n(d.load,2)+' lb';
+  el('load').setAttribute('aria-valuetext',n(d.load,2)+' pounds');
+  if (!r.fits) {el('load-readout').textContent='Adjust the bridge to fit the test fixture before applying a load.';return;}
+  const p=effectiveLoad(d,r), pct=p/r.limit.cap*100;
+  let note=n(p*r.drop,2)+' mm estimated roadbed deflection · '+n(pct,0)+'% of the predicted load limit.';
+  if (d.load*LBF > r.limit.cap+EPS) note='Requested load exceeds the estimate. The display stops at '+n(r.lbs,2)+' lb. '+note;
+  if (d.load===0) note+=' Colors show the force directions when load is applied.';
+  el('load-readout').textContent=note;
+}
+function inspect() {
+  if (!result || !current) return;
+  const d=current,r=result,m=r.g.members.find(m=>m.id===selectedId)||r.limitingMember;
+  const applied=effectiveLoad(d,r), demand=Math.abs(m.factor)*applied;
+  const memberFacts=n(m.length,2)+' mm long · '+stockName(m.size)+' square stock · '+n(m.area,3)+' mm² area';
+  if (!r.fits) {
+    el('member-result').textContent=m.id+' · '+m.tag+' · '+memberFacts;
+    el('work').innerHTML=steps([['Mass',n(r.volume,1)+' mm³ × '+n(d.density)+' kg/m³ ÷ 1,000,000 + '+n(d.glue)+' g glue = '+n(r.mass)+' g.'],['Test fixture','Correct the flagged clearance or support before using the calculated forces.']]);
+    return;
+  }
+  el('member-result').innerHTML='<strong>'+esc(m.id+' · '+m.tag+' · '+m.kind)+'</strong><br>'+
+    esc(n(demand/LBF)+' lbf at '+n(applied/LBF)+' lb applied. '+n(demand/m.capacity*100,1)+'% of this connection or stick’s capacity.')+
+    '<small>'+esc(memberFacts)+'</small>';
+  const works=[
+    ['1. Load path',n(applied,3)+' N total ÷ 2 load bearers ÷ 2 sides = '+n(applied/4,3)+' N at each of four joints. On one side, each platform reacts with '+n(applied/4,3)+' N upward.'],
+    ['2. Selected stick · '+m.id,'For 1 N on the whole bridge, joint equilibrium gives '+n(m.factor,5)+' N in this stick. '+n(m.factor,5)+' × '+n(applied,3)+' N = '+n(m.factor*applied,3)+' N. Positive is tension. Negative is compression.'],
+    ['3. Cross-section','A = side² = '+n(m.size,5)+'² = '+n(m.area,4)+' mm². I = side⁴ ÷ 12 = '+n(m.size**4/12,4)+' mm⁴.'],
+    ['4. Member limit','Wood tension = '+n(d.tension)+' × '+n(m.area,4)+' = '+n(d.tension*m.area)+' N. Wood crushing = '+n(d.crush)+' × '+n(m.area,4)+' = '+n(d.crush*m.area)+' N. Pinned buckling = π² × '+n(d.modulus)+' × '+n(m.size**4/12,4)+' ÷ '+n(m.unbraced,3)+'² = '+n(m.euler)+' N. Joint limit = '+n(d.joint)+' lbf × 4.44822 = '+n(d.joint*LBF)+' N. '+
+      (m.factor===0?'This load case puts no axial demand on this member.':'The applicable minimum is '+n(m.capacity)+' N ('+m.mode+'). Divide by |'+n(m.factor,5)+'| to get '+n(m.bridgeLimit/LBF)+' lb on the whole bridge.')],
+    ['5. Roadbed bending','Each crossbeam carries Q = half the total force. For support spacing W = '+n(r.W,3)+' mm and loaded width a = '+n(r.a)+' mm, peak moment = Q(2W − a) ÷ 8 = '+n(applied*r.momentPerN)+' N·mm. Its section modulus is '+n(d.floor**3/6,4)+' mm³.'],
+    ['6. Deflection','Truss displacement comes from K × displacement = joint load, with stiffness EA/L for each stick. A centered load strip adds Q(8W³ − 4Wa² + a³)/(384EI) at the crossbeam center. Here the bearer support drops '+n(applied*r.seatDrop,3)+' mm and the crossbeam bends another '+n(applied*r.bearerFlex,3)+' mm. The largest modeled roadbed drop is '+n(applied*r.drop,3)+' mm.'],
+    ['7. Mass and efficiency',n(r.volume,1)+' mm³ of wood × '+n(d.density)+' kg/m³ ÷ 1,000,000 = '+n(r.woodMass,3)+' g. Add '+n(d.glue)+' g dry glue for '+n(r.mass,3)+' g. Predicted rating = '+n(r.lbs,3)+' lb × 454 ÷ '+n(r.mass,3)+' g = '+n(r.rating,2)+'.']
+  ];
+  el('work').innerHTML=steps(works)+table(['Whole-bridge limit','Estimated lb'],r.limits.map(v=>[v.name,n(v.cap/LBF,2)]));
+}
+function updateMembers(d,r) {
+  const select=el('member');
+  if (!r.g.members.some(m=>m.id===selectedId)) selectedId=r.limitingMember.id;
+  const signature=d.pattern+'/'+d.bays;
+  if (select.dataset.geometry!==signature) {
+    select.innerHTML=r.g.members.map(m=>'<option value="'+m.id+'">'+m.id+' · '+m.tag+'</option>').join('');
+    select.dataset.geometry=signature;
+  }
+  select.value=selectedId;
+}
+function showChecks(d,r) {
+  const checks=[
+    [d.length>=305&&d.length<=350,'Roadbed '+n(d.length)+' mm (required 305–350 mm).'],
+    [r.g.overhang>0,'Roadbed extends '+n(r.g.overhang)+' mm past each edge of the 300 mm gap.'],
+    [d.width>=50,'Inside width '+n(d.width)+' mm (50 mm plate).'],
+    [r.clearRod>=13,'Rod opening '+n(r.clearRod,3)+' mm (13 mm upper rod).'],
+    [d.seats+d.floor<=50,'The two bearers sit within '+n(d.seats+d.floor,3)+' mm of the 50 mm plate footprint.'],
+    [r.bedDepth<=9.525+EPS,'Roadbed thickness '+n(r.bedDepth,4)+' mm (maximum 9.525 mm or 3/8″).'],
+    [r.mass<=100+EPS,'Estimated mass '+n(r.mass,2)+' g (maximum 100 g).'],
+    [true,'Square solid stock ≤ 3/16″, open deck, mirror symmetry, clear lower-rod path by design.']
+  ];
+  el('fit-summary').textContent=r.ruleOK?'The modeled dimensions and estimated mass meet these checks. Verify the finished bridge on the fixture.':'Review the flagged dimensions or mass before scoring this design.';
+  el('checks').innerHTML=checks.map(([ok,t])=>'<li><b class="check '+(ok?'':'warn')+'">'+(ok?'✓ Fits':'! Check')+'</b><span>'+esc(t)+'</span></li>').join('');
+}
+function compare(d,r) {
+  const row=(name,model)=>[name,model.fits?n(model.lbs):'—',n(model.mass),model.fits?n(model.rating,1):'—',model.ruleOK?'Fits':'Review'];
+  const rows=[row('Current · '+patterns[d.pattern],r)];
+  let note='';
+  if (pinned) {
+    const prior=analyze(pinned);
+    rows.push(row('Pinned · '+patterns[pinned.pattern],prior));
+    if (r.ruleOK&&prior.ruleOK) {
+      const diff=r.rating-prior.rating;
+      note=Math.abs(diff)<.005?'Current and pinned designs have the same predicted efficiency.':
+        'Current efficiency is '+n(Math.abs(diff),2)+' points '+(diff>0?'higher':'lower')+' than the pinned design.';
+    } else note='Check the flagged fit or mass before comparing contest efficiency.';
+  }
+  el('compare-table').innerHTML=table(['Design','Load (lb)','Mass (g)','Rating','Fit'],rows);
+  el('restore').hidden=!pinned; el('pin-msg').textContent=note;
+  const variants=Object.keys(patterns).map(pattern=>[pattern,pattern===d.pattern?r:analyze({...d,pattern})]);
+  variants.sort((a,b)=>Number(b[1].ruleOK)-Number(a[1].ruleOK)||b[1].rating-a[1].rating);
+  el('patterns').innerHTML=table(['Truss','Load (lb)','Mass (g)','Rating','Fit'],variants.map(([p,v])=>row(patterns[p],v)));
+}
+function takeoff(r,d) {
+  const rows=['Side trusses','Roadbed','Top bracing'].map(name=>{
+    const parts=r.g.parts.filter(p=>p.family===name);
+    return [name,n(parts.reduce((a,p)=>a+p.length*p.count,0),1),n(parts.reduce((a,p)=>a+p.volume,0)*d.density/1e6,2)];
+  });
+  el('takeoff').innerHTML=table(['Assembly','Stock length (mm)','Wood mass (g)'],rows);
+}
+function searchDesigns() {
+  if (!current) return;
+  const heights=[...new Set([25,40,55,70,85,100,current.height])];
+  const tested=[];
+  for (const pattern of Object.keys(patterns)) for (const bays of [5,7,9]) for (const height of heights) {
+    const design={...current,pattern,bays,height}, model=analyze(design);
+    if (model.ruleOK) tested.push({design,model});
+  }
+  tested.sort((a,b)=>b.model.rating-a.model.rating || a.model.mass-b.model.mass);
+  candidates=tested.slice(0,3);
+  const target=el('search-results');
+  if(!candidates.length) {target.textContent='No tested geometry meets the modeled checks. Review the roadbed, fixture clearance and mass.';return;}
+  target.innerHTML='<p class="hint">Top results among '+(heights.length*9)+' tested geometries.</p>'+
+    table(['Design','Bays','Height (mm)','Load (lb)','Mass (g)','Rating'],candidates.map(({design:d,model:r})=>
+      [patterns[d.pattern],d.bays,d.height,n(r.lbs,2),n(r.mass,2),n(r.rating,1)]))+
+    '<div class="actions">'+candidates.map(({design:d},i)=>'<button type="button" data-try="'+i+'">Try '+patterns[d.pattern]+' · '+d.bays+' bays · '+d.height+' mm</button>').join('')+'</div>';
+}
+function scoreTest() {
+  const entries=['load','mass','points','drop'].map(k=>el('actual-'+k));
+  const [load,mass,points,drop]=entries.map(e=>e.value===''?null:e.valueAsNumber);
+  const bad=entries.some(e=>e.validity.badInput||e.validity.rangeOverflow||e.validity.rangeUnderflow);
+  if (bad||mass===0){el('actual-score').textContent='Check the measurements. Mass must be positive and drawing points must be between 0 and 20.';return;}
+  if(load===null||mass===null){el('actual-score').textContent='Enter peak load and bridge mass to calculate the measured efficiency.';return;}
+  const rating=load*454/mass;
+  let text='Measured efficiency = '+n(load,3)+' lb × 454 ÷ '+n(mass,3)+' g = '+n(rating,2)+'.';
+  if(points!==null) text+=' Total = '+n(rating,2)+' + '+n(points,2)+' drawing points = '+n(rating+points,2)+'.';
+  if(mass>100||drop!==null&&drop>20) text+=' Outside the contest '+[mass>100?'100 g mass limit':'',drop!==null&&drop>20?'20 mm deflection limit':''].filter(Boolean).join(' and ')+'.';
+  el('actual-score').textContent=text;
+}
+function render() {
+  const d=formDesign(), invalid=validate(d);
+  candidates=[];el('search-results').textContent='';
+  el('search-designs').disabled=!!invalid;
+  Object.keys(bounds).forEach(k=>el(k).setAttribute('aria-invalid',String(!Number.isFinite(d[k])||d[k]<bounds[k][0]||d[k]>bounds[k][1])));
+  el('print').disabled=el('pin').disabled=el('member').disabled=!!invalid;
+  if (invalid) {
+    current=result=null;
+    const input=el(invalid);
+    el('form-message').textContent='Enter a value from '+input.min+' to '+input.max+' for '+input.closest('label').childNodes[0].textContent.trim().toLowerCase()+'.';
+    for(const id of ['scene','draw-caption','work','compare-table','patterns','limit-note','member-result','takeoff','load-readout','checks','pin-msg']) el(id).textContent='';
+    el('fit-summary').textContent='Waiting for valid design measurements.';
+    ['m-score','m-mass','m-cap'].forEach(k=>el(k).textContent='—');
+    el('figure-desc').textContent='Enter valid design values to redraw the bridge.';
+    el('draw-title').textContent='Waiting for measurements';
+    el('bridge-drawing').setAttribute('aria-label',el('figure-desc').textContent);
+    return;
+  }
+  current=d; result=analyze(d); const r=result;
+  remember('.current',d);
+  el('form-message').textContent=r.fits?'':'The fixture cannot load this geometry. Check the bearing overlap, plate width and upper rod clearance below.';
+  updateMembers(d,r); draw(); reportLoad(d,r); inspect();
+  el('m-score').textContent=r.fits?n(r.rating,1):'—';
+  el('m-mass').textContent=n(r.mass,2)+' g';el('m-cap').textContent=r.fits?n(r.lbs,2)+' lb':'—';
+  const memberAdvice={'glue joint':'Try changing truss height to reduce force at that joint. Compare the result with a test of a spare glued connection.',
+    'buckling':'Compare a larger square stick or a shorter unsupported span. If it is a top chord, try bracing every top joint.',
+    'wood tension':'Compare a larger stick in this member group or a truss height that reduces the pull on it.',
+    'wood crushing':'Compare a larger stick in this member group or a truss height that reduces compression.'};
+  const advice={side:'Inspect '+r.limitingMember.id+'. '+memberAdvice[r.limitingMember.mode],
+    bend:'Try a deeper square floor stick or a narrower legal roadbed, then compare the added wood mass.',
+    shear:'Try a larger floor stick or compare a wood with higher shear strength.',
+    joint:'Test a spare floor connection and enter its measured strength before adding wood.',
+    deflect:'Try more truss height or stiffer floor sticks, then check both deflection and mass.'};
+  el('limit-note').textContent=r.fits?'First predicted limit — '+r.limit.name+'. '+advice[r.limit.key]+
+    (r.ruleOK?'':' This design falls outside the contest dimensions or mass limit.'):'Mass is shown for this geometry. The load test requires a supported roadbed and a clear fixture.';
+  showChecks(d,r);compare(d,r);takeoff(r,d);
+}
+function selectMember(id) {
+  if(!result||!result.g.members.some(m=>m.id===id)) return;
+  selectedId=id; el('member').value=id; draw(); inspect();
+}
+for(const id of ['chord','web','floor']) {
+  el(id).innerHTML=stocks.map(([size,name])=>'<option value="'+size+'">'+name+' square</option>').join('');
+}
+pinned=recall('.pinned');
+designToForm(recall('.current')||starter);
+el('design-form').addEventListener('input',e=>{
+  if(e.target.id==='wood' && woods[e.target.value]) {
+    for(const [key,value] of Object.entries(woods[e.target.value])) el(key).value=value;
+  } else if(Object.hasOwn(woods.basswood,e.target.id)) el('wood').value='custom';
+  if(e.target.id==='pattern'||e.target.id==='bays') selectedId='';
+  render();
+});
+el('design-form').addEventListener('submit',e=>e.preventDefault());
+el('score-form').addEventListener('submit',e=>e.preventDefault());
+el('score-form').addEventListener('input',scoreTest);
+el('load').addEventListener('input',()=>{
+  if(!current||!result){render();return;}
+  current={...current,load:Number(el('load').value)};remember('.current',current);
+  draw();reportLoad(current,result);inspect();
+});
+el('member').addEventListener('change',()=>selectMember(el('member').value));
+el('scene').addEventListener('click',e=>{const member=e.target.closest('[data-member]');if(member)selectMember(member.dataset.member);});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;draw();}));
+el('ghost').addEventListener('change',draw);
+el('pin').addEventListener('click',()=>{if(current){pinned={...current};remember('.pinned',pinned);compare(current,result);el('pin-msg').textContent='Starting design pinned. Change one feature to compare.';}});
+el('restore').addEventListener('click',()=>{if(pinned){selectedId='';designToForm(pinned);render();el('pin-msg').textContent='Pinned design restored.';}});
+el('search-designs').addEventListener('click',searchDesigns);
+el('search-results').addEventListener('click',e=>{
+  const b=e.target.closest('[data-try]');
+  if(!b)return;
+  const choice=candidates[Number(b.dataset.try)];
+  if(choice){selectedId='';designToForm({...choice.design,load:Number(el('load').value)});render();
+    el('pin-msg').textContent='Showing the selected geometry.'+(pinned?' Compare it with the pinned row above.':'');}
+});
+function preparePrint() {
+  if(!result)return;
+  el('sheet-title').textContent=patterns[current.pattern]+' truss · '+current.bays+' bays';
+  el('paper-drawing').innerHTML=printDrawing(current,result);
+  el('sheet-info').textContent='Square wood members · '+(current.wood==='custom'?'Custom stock':current.wood)+' · '+
+    (current.bracing==='every'?'Cross-braced at every top joint':'Cross-braced at alternate top joints')+
+    ' · Dashed gold shows the fixture. Dashed gray shows overhead bracing. Check dimensions against the built bridge.';
+}
+window.addEventListener('beforeprint',preparePrint);
+el('print').addEventListener('click',()=>{preparePrint();window.print();});
+render();scoreTest();
+
+</script>
+</body></html>
