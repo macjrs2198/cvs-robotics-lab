@@ -8,6 +8,18 @@
 <link rel="icon" href="../assets/stormy.png" type="image/png">
 <style>
 :root{color-scheme:dark;--bg:#0c111b;--panel:#141e2d;--line:#344258;--ink:#f4f7fd;--muted:#b8c6d9;--accent:#ffc65a;--blue:#95dbff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:1270px;margin:auto;padding:clamp(16px,4vw,54px)}header{border-bottom:1px solid var(--line);padding-bottom:24px}.brand{color:var(--accent);font-size:.9rem;letter-spacing:.14em;font-weight:750;text-transform:uppercase}h1{font-size:clamp(2rem,6vw,4.5rem);letter-spacing:-.06em;line-height:1.02;margin:.22em 0}h2{margin:0 0 .6rem;font-size:1.35rem}p{margin:.45rem 0 .9rem}.muted,small{color:var(--muted)}small{font-size:.875rem}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 10px}button,input,select{font:inherit}button{border:1px solid var(--line);background:#1b2940;color:var(--ink);padding:.65rem .85rem;border-radius:8px;cursor:pointer;font-weight:700}button[aria-pressed=true],button.primary{background:var(--accent);color:#151a24;border-color:var(--accent)}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.rules{color:var(--blue);margin-bottom:18px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}.card{padding:clamp(14px,2vw,24px);border:1px solid var(--line);border-radius:14px;background:var(--panel)}.stack{display:grid;gap:16px}.fields,.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fields>div{min-width:0}label{display:block;font-size:.89rem;font-weight:650}input[type=number]{width:100%;margin-top:3px;padding:.45rem .55rem;background:var(--bg);color:var(--ink);border:1px solid #687b95;border-radius:6px}input[aria-invalid=true]{border-color:#ff958b}.lock{color:var(--muted);font-weight:400;margin-top:4px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.metric{background:var(--bg);padding:12px;border-radius:8px}.metric strong{display:block;color:var(--accent);font-size:clamp(1.13rem,3vw,1.55rem);overflow-wrap:anywhere}.metric span{font-size:.9rem;color:var(--muted)}canvas{display:block;width:100%;height:185px;margin:10px 0;background:#0c1524;border-radius:8px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.87rem;color:var(--muted)}.legend b{color:var(--accent)}details{margin-top:15px}summary{cursor:pointer;font-weight:700}#notice{min-height:2.7em;margin-bottom:0;color:var(--blue)}#diagnostic{color:#ffd3a0}ul{padding-left:1.3rem}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;border-bottom:1px solid var(--line);padding:.35rem .2rem}footer{margin-top:16px}@media(max-width:760px){.layout{grid-template-columns:1fr}}@media(max-width:360px){button{padding:.5rem .35rem}.fields{grid-template-columns:1fr}}
+.metric h3{margin:0;font-size:1rem;line-height:1.45}
+.metric .formula{font-size:.875rem;font-weight:400;color:var(--blue)}
+.metric .metric-value{display:block;margin:.2rem 0}
+.metric:first-child{grid-column:1/-1}
+.metric details{margin-top:.5rem}
+.metric summary{width:fit-content;font-size:.9rem;color:var(--blue)}
+.metric dl{margin:.6rem 0 0}
+.metric dt{font-size:.9rem;font-weight:650;margin:.65rem 0 .1rem}
+.metric dd{margin:0;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric .motion-equations{padding:.55rem 0 0;border-top:1px solid var(--line);margin-top:.75rem}
+#metrics[hidden]{display:none}
+@media(max-width:520px){.metrics{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -34,7 +46,9 @@
 <div class="stack">
 <section class="card" aria-labelledby="results-title">
 <h2 id="results-title">Predicted performance</h2>
+<p class="muted"><small>Expand a calculation to see your design values. The displayed steps are rounded.</small></p>
 <div class="metrics" id="metrics"></div>
+<p id="metrics-wait" role="status" hidden>Waiting for valid inputs.</p>
 <p id="diagnostic"></p>
 <canvas id="drawing" role="img" aria-label="Schematic of the trap pivot, pull arm, string, spool, and drive wheel"></canvas>
 <div class="legend"><span><b>Gold</b> pull arm</span><span style="color:var(--blue)">Blue string path</span><span>White drive wheel and spool</span><span>Schematic, not to scale</span></div>
@@ -55,6 +69,8 @@
 const inch = 0.0254;
 const gravity = 9.80665;
 const drag = 0.016;
+const newtonsPerLbf = 4.448221615;
+const workingDigits = new Intl.NumberFormat('en-US', {maximumSignificantDigits:6, useGrouping:false});
 const modes = {
   distance:{track:40,traps:1,wheel:5,arm:11,spool:.16,pulleyInput:1,pulleyOutput:1.5,mass:150,grip:.6,
     rules:'One trap · 48-inch-wide path · distance measured at rest',
@@ -88,7 +104,7 @@ const states = {};
 let mode = 'distance';
 const el = id => document.getElementById(id);
 const fmt = (n,d=2) => Number.isFinite(n) ? n.toLocaleString('en-US',{maximumFractionDigits:d}) : '—';
-function calculate(p, event) {
+function calculate(p, event, showWork = false) {
   const wheel = p.wheel * inch / 2;
   const ratio = p.pulleyOutput / p.pulleyInput;
   const spool = p.spool * inch / (2 * ratio);
@@ -96,14 +112,15 @@ function calculate(p, event) {
   const ideal = p.stock / p.arm * spool / wheel;
   const stroke = p.stroke > 0 ? p.stroke * inch : 2 * arm * Math.sin(p.swing * Math.PI / 360);
   const powered = stroke * wheel / spool;
-  const torque = p.torque * p.traps * 4.448221615 * inch;
+  const torque = p.torque * p.traps * newtonsPerLbf * inch;
   const drive = torque / arm * spool / wheel * p.eff / 100;
   const weight = p.mass / 1000 * gravity;
   const traction = weight * p.bias / 100 * p.grip;
   const resistance = weight * p.rolling;
   const target = p.track * inch * (event === 'pull' ? 1 : 12);
-  const load = event === 'pull' ? p.sled * 4.448221615 : 0;
-  const net = Math.min(drive,traction) - resistance - load;
+  const load = event === 'pull' ? p.sled * newtonsPerLbf : 0;
+  const available = Math.min(drive,traction);
+  const net = available - resistance - load;
   // Treat wheels as thin hoops. Their rotating mass adds to effective inertia.
   const mass = (p.mass + p.wheelMass) / 1000;
   const loss = resistance + load;
@@ -111,18 +128,26 @@ function calculate(p, event) {
   const powerEndVelocitySq = velocitySq(powered);
   const coast = mass / (2 * drag) * Math.log1p(drag * powerEndVelocitySq / loss);
   const distance = net > 0 ? powered + coast : 0;
-  let time = Infinity;
+  let poweredTime = Infinity;
+  let coastingTime = 0;
+  let finishSpeedSq = 0;
   if (net > 0 && target <= distance) {
     const x = Math.min(target,powered);
     const exponent = drag * x / mass;
-    time = mass / Math.sqrt(net * drag) * (exponent + Math.log1p(Math.sqrt(-Math.expm1(-2 * exponent))));
+    poweredTime = mass / Math.sqrt(net * drag) * (exponent + Math.log1p(Math.sqrt(-Math.expm1(-2 * exponent))));
     if (target > powered) {
       const atFinish = (powerEndVelocitySq + loss / drag) * Math.exp(-2 * drag * (target-powered) / mass) - loss / drag;
-      time += mass / Math.sqrt(loss * drag) * (Math.atan(Math.sqrt(powerEndVelocitySq * drag / loss)) - Math.atan(Math.sqrt(Math.max(0,atFinish) * drag / loss)));
+      finishSpeedSq = Math.max(0,atFinish);
+      coastingTime = mass / Math.sqrt(loss * drag) * (Math.atan(Math.sqrt(powerEndVelocitySq * drag / loss)) - Math.atan(Math.sqrt(finishSpeedSq * drag / loss)));
     }
   }
-  const drawbar = powered >= target ? Math.max(0, Math.min(drive,traction) - resistance) : 0;
-  return {ratio,ideal,powered,drive,traction,resistance,net,distance,time,drawbar,target,slip:drive > traction};
+  const time = poweredTime + coastingTime;
+  const drawbar = powered >= target ? Math.max(0, available - resistance) : 0;
+  const result = {ratio,ideal,powered,drive,traction,resistance,net,distance,time,drawbar,target,slip:drive > traction};
+  if (showWork) {
+    result.work = {stroke, weight, available, mass, load, loss, coast, powerEndVelocitySq, poweredTime, coastingTime, finishSpeedSq};
+  }
+  return result;
 }
 function fresh() {
   states[mode] = {p:{...base,...modes[mode]},locks:{},compare:null};
@@ -222,7 +247,8 @@ function update(event) {
   if (invalid) {
     el('notice').textContent = invalid.validity.customError ? invalid.validationMessage : 'Enter a value within each field’s limits to update the results.';
     el('diagnostic').textContent = '';
-    el('metrics').textContent = 'Waiting for valid inputs.';
+    el('metrics').hidden = true;
+    el('metrics-wait').hidden = false;
     el('comparison').hidden = true;
     return;
   }
@@ -231,19 +257,187 @@ function update(event) {
   el('notice').textContent = '';
   render();
 }
-function metricRows(r,p) {
-  const row = [
-    ['Force advantage', fmt(r.ideal,6)+'×'],
-    ['Ideal travel multiplier',fmt(1/r.ideal,1)+'×'],
-    ['Geometric powered travel',fmt(r.powered / inch / (mode==='pull'?1:12))+(mode==='pull'?' in':' ft')],
-    ['Wheel force / grip limit',fmt(r.drive/4.44822,3)+' / '+fmt(r.traction/4.44822,3)+' lbf']
-  ];
-  row.push(['Compound pulley ratio',fmt(r.ratio,3)+':1']);
-  if (mode === 'distance') row.unshift(['Estimated stopping distance',fmt(r.distance/inch/12,1)+' ft']);
-  if (mode === 'speed') row.unshift(['Estimated finish time',Number.isFinite(r.time)?fmt(r.time,3)+' s':'Does not finish']);
-  if (mode === 'pull') row.unshift(['Full-pull drag ceiling',fmt(r.drawbar/4.44822,3)+' lbf']);
-  return row;
+function eventMetric(r, event) {
+  if (event === 'distance') {
+    return {label:'Estimated stopping distance', formula:'powered travel + coasting distance', value:fmt(r.distance / (12 * inch), 1) + ' ft'};
+  }
+  if (event === 'speed') {
+    return {label:'Estimated finish time', formula:'time under power + time coasting to the finish', value:Number.isFinite(r.time) ? fmt(r.time, 3) + ' s' : 'Does not finish'};
+  }
+  return {label:'Full-pull drag ceiling', formula:'usable wheel force − rolling resistance over a full powered pull', value:fmt(r.drawbar / newtonsPerLbf, 3) + ' lbf'};
 }
+
+function motionSteps(p, r, event) {
+  const n = workingDigits.format;
+  const w = r.work;
+  const steps = [
+    ['Effective moving mass (M)', `(${n(p.mass)} g car + ${n(p.wheelMass)} g wheel inertia allowance) ÷ 1,000 g/kg ≈ ${n(w.mass)} kg. The model treats the wheels as thin hoops.`],
+    ['Rolling resistance (R)', `Weight × rolling coefficient = (${n(p.mass / 1000)} kg × ${gravity} m/s²) × ${n(p.rolling)} ≈ ${n(r.resistance)} N.`],
+    ['Net force before air drag (F)', `min(wheel force, grip limit) − R = min(${n(r.drive)}, ${n(r.traction)}) − ${n(r.resistance)} ≈ ${n(r.net)} N.`]
+  ];
+  if (r.net <= 0) return steps;
+  steps.push(['Air drag', `Drag force = k × speed², where k = ${drag} kg/m. The equations use meters, seconds, and newtons. exp(x) means e raised to x, and ln is the natural logarithm.`]);
+  if (event === 'distance' || r.target > r.powered) {
+    steps.push(
+      ['Speed at string release', `For ${n(r.powered)} m of powered car travel, speed² = (F ÷ k) × [1 − exp(−2 × k × powered travel ÷ M)] ≈ (${n(r.net)} ÷ ${drag}) × [1 − exp(−2 × ${drag} × ${n(r.powered)} ÷ ${n(w.mass)})] ≈ ${n(w.powerEndVelocitySq)} m²/s².`],
+      ['Coasting distance to rest', `M ÷ (2 × k) × ln(1 + k × release speed² ÷ R) ≈ ${n(w.mass)} ÷ (2 × ${drag}) × ln(1 + ${drag} × ${n(w.powerEndVelocitySq)} ÷ ${n(w.loss)}) ≈ ${n(w.coast)} m.`]
+    );
+  }
+  if (event !== 'speed' || !Number.isFinite(r.time)) return steps;
+  const poweredToFinish = Math.min(r.target, r.powered);
+  const z = drag * poweredToFinish / w.mass;
+  steps.push(
+    ['Powered segment', `x = min(finish distance, powered travel) = min(${n(r.target)}, ${n(r.powered)}) m ≈ ${n(poweredToFinish)} m. The dimensionless factor z = k × x ÷ M ≈ ${drag} × ${n(poweredToFinish)} ÷ ${n(w.mass)} ≈ ${n(z)}.`],
+    ['Time on that segment', `M ÷ √(F × k) × [z + ln(1 + √(1 − exp(−2 × z)))] ≈ ${n(w.mass)} ÷ √(${n(r.net)} × ${drag}) × [${n(z)} + ln(1 + √(1 − exp(−2 × ${n(z)})))] ≈ ${n(w.poweredTime)} s.`]
+  );
+  if (r.target > r.powered) {
+    const coastToFinish = r.target - r.powered;
+    const speedScale = Math.sqrt(drag / w.loss);
+    const timeScale = w.mass / Math.sqrt(w.loss * drag);
+    steps.push(
+      ['Coasting segment', `x = finish distance − powered travel ≈ ${n(r.target)} − ${n(r.powered)} ≈ ${n(coastToFinish)} m.`],
+      ['Speed at the finish', `Finish speed² = max(0, (release speed² + R ÷ k) × exp(−2 × k × x ÷ M) − R ÷ k) ≈ max(0, (${n(w.powerEndVelocitySq)} + ${n(w.loss)} ÷ ${drag}) × exp(−2 × ${drag} × ${n(coastToFinish)} ÷ ${n(w.mass)}) − ${n(w.loss)} ÷ ${drag}) ≈ ${n(w.finishSpeedSq)} m²/s².`],
+      ['Time coasting to the finish', `Let A = M ÷ √(R × k) ≈ ${n(timeScale)} s and B = √(k ÷ R) ≈ ${n(speedScale)} s/m. Coast time = A × [atan(release speed × B) − atan(finish speed × B)] ≈ ${n(timeScale)} × [atan(${n(Math.sqrt(w.powerEndVelocitySq))} × ${n(speedScale)}) − atan(${n(Math.sqrt(w.finishSpeedSq))} × ${n(speedScale)})] ≈ ${n(w.coastingTime)} s. atan is the inverse tangent in radians.`]
+    );
+  }
+  return steps;
+}
+
+function eventSteps(p, r, event) {
+  const n = workingDigits.format;
+  const w = r.work;
+  const foot = 12 * inch;
+  const available = ['Force the wheels can transmit', `Use the smaller of wheel force and grip limit. min(${n(r.drive / newtonsPerLbf)}, ${n(r.traction / newtonsPerLbf)}) ≈ ${n(w.available / newtonsPerLbf)} lbf.`];
+  if (event === 'pull') {
+    const coversTrack = r.powered >= r.target;
+    const steps = [
+      ['String travel check', `The drivetrain can cover ${n(r.powered / inch)} in under power. The full pull requires ${n(p.track)} in.`],
+      available,
+      ['Rolling resistance', `Car weight × rolling coefficient ≈ ${n(w.weight / newtonsPerLbf)} lbf × ${n(p.rolling)} ≈ ${n(r.resistance / newtonsPerLbf)} lbf.`]
+    ];
+    if (coversTrack) {
+      steps.push(['Drag available for the sled', `max(0, usable force − rolling resistance) ≈ max(0, ${n(w.available / newtonsPerLbf)} − ${n(r.resistance / newtonsPerLbf)}) ≈ ${n(r.drawbar / newtonsPerLbf)} lbf. Compare that ceiling with your ${n(p.sled)} lbf sled-drag setting.`]);
+    } else {
+      steps.push(['Full-pull result', `The string runs out before ${n(p.track)} in. The model gives this setup 0 lbf of sustained drag over the full pull.`]);
+    }
+    return steps;
+  }
+  const start = ['Launch check', `Usable wheel force − rolling resistance ≈ ${n(w.available)} N − ${n(r.resistance)} N ≈ ${n(r.net)} N.`];
+  if (r.net <= 0) {
+    return [available, start, ['Starting from rest', 'The wheels supply too little force to start the car. The modeled run ends at 0 ft.']];
+  }
+  if (event === 'distance' || !Number.isFinite(r.time)) {
+    const steps = [
+      start,
+      ['Under spring power', `${n(r.powered)} m ÷ ${n(foot)} m/ft ≈ ${n(r.powered / foot)} ft. The geometric powered travel calculation uses the string length and drive ratios.`],
+      ['After the string releases', `Release speed ≈ ${n(Math.sqrt(w.powerEndVelocitySq))} m/s. The motion equations give a coast of ${n(w.coast)} m ÷ ${n(foot)} m/ft ≈ ${n(w.coast / foot)} ft.`],
+      ['Total at rest', `${n(r.powered / foot)} ft + ${n(w.coast / foot)} ft ≈ ${n(r.distance / foot)} ft.`]
+    ];
+    if (event === 'speed') steps.push(['Finish check', `The car stops short of the ${n(p.track)} ft finish line, so it has no finish time.`]);
+    return steps;
+  }
+  const steps = [
+    ['Finish line', `${n(p.track)} ft × ${n(foot)} m/ft ≈ ${n(r.target)} m.`],
+    ['Under spring power', `The car covers the first ${n(Math.min(r.target, r.powered) / foot)} ft in ${n(w.poweredTime)} s.`]
+  ];
+  steps.push(r.target > r.powered
+    ? ['Coasting to the line', `The remaining ${n((r.target - r.powered) / foot)} ft take ${n(w.coastingTime)} s.`]
+    : ['Coasting to the line', 'The car reaches the finish while the string is still pulling, so coasting contributes 0 s.']);
+  steps.push(['Total finish time', `${n(w.poweredTime)} s + ${n(w.coastingTime)} s ≈ ${n(r.time)} s.`]);
+  return steps;
+}
+
+function metricRows(r, p, event) {
+  const n = workingDigits.format;
+  const w = r.work;
+  const armRatio = p.arm / p.stock;
+  const wheelRatio = p.wheel / p.spool;
+  const travel = 1 / r.ideal;
+  const stringInches = w.stroke / inch;
+  const travelInches = r.powered / inch;
+  const wheelForce = r.drive / newtonsPerLbf;
+  const gripForce = r.traction / newtonsPerLbf;
+  const weightLbf = w.weight / newtonsPerLbf;
+  const torqueLbfIn = p.traps * p.torque;
+  const stringForce = torqueLbfIn / p.arm;
+  const pulleyStep = ['Compound pulley ratio', `${n(p.pulleyOutput)} in output ÷ ${n(p.pulleyInput)} in input ≈ ${n(r.ratio)}.`];
+  const wheelStep = ['Wheel-to-spool ratio', `${n(p.wheel)} in drive wheel ÷ ${n(p.spool)} in winding spool ≈ ${n(wheelRatio)}.`];
+  const armStep = ['Arm length ratio', `${n(p.arm)} in pull arm ÷ ${n(p.stock)} in original trap arm ≈ ${n(armRatio)}.`];
+  const stringStep = p.stroke > 0
+    ? ['String pulled by the arm', `Use the measured string-travel setting of ${n(p.stroke)} in. During optimization this setting scales with the pull arm length.`]
+    : ['String pulled by the arm', `2 × arm length × sin(swing ÷ 2) = 2 × ${n(p.arm)} in × sin(${n(p.swing)}° ÷ 2) ≈ ${n(stringInches)} in. Use degrees for this sine.`];
+  return [
+    {...eventMetric(r, event), steps:eventSteps(p, r, event), motion:event === 'pull' ? null : motionSteps(p, r, event)},
+    {label:'Force advantage', formula:'1 ÷ ideal travel multiplier', value:fmt(r.ideal, 6) + '×', steps:[
+      ['Ideal travel multiplier', `Arm ratio × wheel-to-spool ratio × compound ratio ≈ ${n(armRatio)} × ${n(wheelRatio)} × ${n(r.ratio)} ≈ ${n(travel)}.`],
+      ['Wheel force per unit of input force', `1 ÷ ${n(travel)} ≈ ${n(r.ideal)}. Each 1 lbf applied at the original trap arm corresponds to ${n(r.ideal)} lbf at the wheel before losses.`]
+    ]},
+    {label:'Ideal travel multiplier', formula:'arm ratio × wheel-to-spool ratio × compound ratio', value:fmt(travel, 1) + '×', steps:[
+      armStep, wheelStep, pulleyStep,
+      ['Combined travel ratio', `${n(armRatio)} × ${n(wheelRatio)} × ${n(r.ratio)} ≈ ${n(travel)}.`]
+    ]},
+    {label:'Geometric powered travel', formula:'string travel × wheel-to-spool ratio × compound ratio', value:event === 'pull' ? fmt(travelInches) + ' in' : fmt(travelInches / 12) + ' ft', steps:[
+      stringStep, wheelStep, pulleyStep,
+      ['Distance from the string', `${n(stringInches)} in × ${n(wheelRatio)} × ${n(r.ratio)} ≈ ${n(travelInches)} in.`],
+      ...(event === 'pull' ? [] : [['Convert to feet', `${n(travelInches)} in ÷ 12 in/ft ≈ ${n(travelInches / 12)} ft.`]])
+    ]},
+    {label:'Compound pulley ratio', formula:'output diameter ÷ input diameter', value:fmt(r.ratio, 3) + ':1', steps:[
+      pulleyStep,
+      ['What one inch does', `For each 1 in of string pulled from the input drum, the output takes up ${n(r.ratio)} in of axle string. Direct drive has a 1:1 ratio.`]
+    ]},
+    {label:'Wheel force', formula:'string force × (spool ÷ wheel) ÷ pulley ratio × efficiency', value:fmt(wheelForce, 3) + ' lbf', steps:[
+      ['Torque from the traps', `${n(p.traps)} × ${n(p.torque)} lbf·in ≈ ${n(torqueLbfIn)} lbf·in.`],
+      ['String force at the pull arm', `${n(torqueLbfIn)} lbf·in ÷ ${n(p.arm)} in ≈ ${n(stringForce)} lbf.`],
+      ['Force at the floor before the grip limit', `${n(stringForce)} lbf × (${n(p.spool)} in ÷ ${n(p.wheel)} in) ÷ ${n(r.ratio)} × (${n(p.eff)} ÷ 100) ≈ ${n(wheelForce)} lbf.`]
+    ]},
+    {label:'Grip limit', formula:'car weight × drive-wheel weight share × grip coefficient', value:fmt(gripForce, 3) + ' lbf', steps:[
+      ['Car weight', `(${n(p.mass)} g ÷ 1,000 g/kg) × ${gravity} m/s² ≈ ${n(w.weight)} N. Divide by ${newtonsPerLbf} N/lbf to get ${n(weightLbf)} lbf.`],
+      ['Weight on the drive wheels', `${n(weightLbf)} lbf × (${n(p.bias)} ÷ 100) ≈ ${n(weightLbf * p.bias / 100)} lbf.`],
+      ['Maximum force with grip', `${n(weightLbf * p.bias / 100)} lbf × ${n(p.grip)} ≈ ${n(gripForce)} lbf. The usable wheel force is the smaller of this limit and the wheel force.`]
+    ]}
+  ];
+}
+
+function fillSteps(list, steps) {
+  const fragment = document.createDocumentFragment();
+  for (const [title, equation] of steps) {
+    const term = document.createElement('dt');
+    const detail = document.createElement('dd');
+    term.textContent = title;
+    detail.textContent = equation;
+    fragment.append(term, detail);
+  }
+  list.replaceChildren(fragment);
+}
+
+function displayMetrics(items) {
+  const grid = el('metrics');
+  grid.hidden = false;
+  el('metrics-wait').hidden = true;
+  items.forEach((item, index) => {
+    let card = grid.children[index];
+    if (!card) {
+      card = document.createElement('article');
+      card.className = 'metric';
+      card.innerHTML = '<h3><span class="metric-label"></span> <span class="formula"></span></h3><strong class="metric-value"></strong><details class="metric-work"><summary>Show calculation</summary><dl></dl></details>';
+      if (index === 0) {
+        card.querySelector('.metric-work').insertAdjacentHTML('beforeend', '<details class="motion-equations"><summary>Motion equations</summary><dl></dl></details>');
+      }
+      grid.append(card);
+    }
+    card.querySelector('.metric-label').textContent = item.label;
+    card.querySelector('.formula').textContent = '(' + item.formula + ')';
+    card.querySelector('.metric-value').textContent = item.value;
+    card.querySelector('summary').setAttribute('aria-label', 'Show calculation for ' + item.label.toLowerCase());
+    fillSteps(card.querySelector('dl'), item.steps);
+    if (index === 0) {
+      const motion = card.querySelector('.motion-equations');
+      motion.hidden = !item.motion;
+      if (item.motion) fillSteps(motion.querySelector('dl'), item.motion);
+    }
+  });
+}
+
 function draw(p) {
   const ratio = p.pulleyOutput / p.pulleyInput;
   const canvas = el('drawing');
@@ -282,23 +476,23 @@ function draw(p) {
 }
 function render() {
   const {p,compare} = states[mode];
-  const r = calculate(p,mode);
-  const items = metricRows(r,p);
-  el('metrics').innerHTML = items.map(([label,value])=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong></div>').join('');
+  const r = calculate(p, mode, true);
+  const items = metricRows(r, p, mode);
+  displayMetrics(items);
   const messages = [];
   if (p.arm > p.limit) messages.push('The arm exceeds your build limit.');
   if (p.wheelMass > p.mass) messages.push('Combined wheel mass must be at most the total car mass.');
   if (r.slip) messages.push('Wheelspin likely. The model caps drive force at the grip limit. Check the estimate against a test run.');
   if (r.net <= 0) messages.push('Available wheel force cannot overcome the modeled resistance.');
   if (mode === 'distance' && r.distance < r.target) messages.push('The estimate falls short of your distance target.');
-  if (mode === 'pull') messages.push(r.drawbar > p.sled*4.448221615 ? 'The entered sled drag is within the modeled full-pull capacity.' : 'The entered sled drag has no positive full-pull margin.');
+  if (mode === 'pull') messages.push(r.drawbar > p.sled*newtonsPerLbf ? 'The entered sled drag is within the modeled full-pull capacity.' : 'The entered sled drag has no positive full-pull margin.');
   el('diagnostic').textContent = messages.join(' ');
   draw(p);
   el('comparison').hidden = !compare;
   if (compare) {
-    const old = metricRows(compare.result,compare.p)[0];
+    const old = eventMetric(compare.result, mode);
     el('comparison-data').innerHTML = '<table><thead><tr><th scope="col">Setting</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>'+
-      [...parts.map(([key,label])=>[label,fmt(compare.p[key],4),fmt(p[key],4)]),[old[0],old[1],items[0][1]]]
+      [...parts.map(([key,label])=>[label,fmt(compare.p[key],4),fmt(p[key],4)]),[old.label,old.value,items[0].value]]
       .map(([label,before,after])=>'<tr><th scope="row">'+label+'</th><td>'+before+'</td><td>'+after+'</td></tr>').join('')+'</tbody></table>';
   }
 }
@@ -351,7 +545,7 @@ function optimize() {
   el('pulleyRatio').value = best.r.ratio;
   el('notice').textContent = mode==='distance' && best.r.distance<best.r.target
     ? 'Target is beyond the searched sizes. Showing the longest feasible result.'
-    : mode==='pull' && best.r.drawbar<=p.sled*4.448221615
+    : mode==='pull' && best.r.drawbar<=p.sled*newtonsPerLbf
       ? 'Showing the highest drag capacity found. It falls short of the entered sled drag.'
       : 'Applied the best match from the searched sizes. Locked parts kept their values.';
   render();
