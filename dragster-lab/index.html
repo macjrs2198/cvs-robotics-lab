@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CO₂ Dragster Lab · CVS Robotics Lab</title><style>:root{--ink:#192e32;--muted:#4b6061;--line:#ccd7d1;--teal:#12635d;--bg:#f5f6f1;--paper:#fffefa;--amber:#db8c42;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}*{box-sizing:border-box}body{margin:0}a{color:var(--teal)}button,select,input{font:inherit}button{cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid #b4c3bd;border-radius:7px;padding:.55rem .85rem;font-weight:650;line-height:1.3}button:hover{background:#e4eeea;border-color:#628b83}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #cf7219;outline-offset:3px}.bar{background:#142b30;color:#f2f4ea}.barinner,main{width:min(1370px,94%);margin:auto}.barinner{display:flex;align-items:center;justify-content:space-between;min-height:57px;gap:16px}.brand{display:flex;align-items:center;gap:.28em;font-size:16px;font-weight:750;text-decoration:none;color:inherit}.brand b{font-weight:450}.mark{display:inline-block;width:28px;height:24px;margin-right:7px;background:#eaaa61;clip-path:polygon(21% 8%,52% 8%,31% 47%,52% 47%,27% 98%,63% 54%,50% 54%,84% 9%,98% 9%,76% 57%,55% 57%,34% 98%,5% 98%,23% 57%,0 57%)}nav{display:flex;gap:27px}nav a{font-size:13px;font-weight:650;color:#e2e9e4;text-decoration:none}nav a:hover{text-decoration:underline}.intro,.panelhead,.dialoghead{display:flex;align-items:center;justify-content:space-between;gap:12px}.intro{padding:29px 0 24px}.eyebrow,.tracklabel,.badge,.scopehead,.scopefoot,.windrow output,.metric small,.raceMetrics small,footer,.dim>span{font-family:Consolas,"Courier New",monospace}.eyebrow{font-weight:700;letter-spacing:.115em;font-size:11px;color:var(--teal);display:flex;align-items:center;gap:8px}.checker{width:24px;height:12px;display:inline-block;background:repeating-conic-gradient(#2c5652 0 25%,transparent 0 50%) 0 0 / 8px 8px;transform:skew(-13deg)}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.4rem,4vw,4rem);line-height:1.04;letter-spacing:-.06em;margin:7px 0 6px}h2{font-size:clamp(1.35rem,2vw,1.75rem);letter-spacing:-.04em;margin:4px 0 .7rem}h3{font-size:1.03rem}p,li,small{line-height:1.52}p,small{color:var(--muted)}.intro p{font-size:16px}.intro button{flex-shrink:0}.bench,.lower{display:grid;gap:16px}.bench{grid-template-columns:minmax(0,2.35fr) minmax(280px,1fr);align-items:stretch}.lower{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);margin:16px 0}.panel,dialog{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px;min-width:0}.panelhead h2{margin-bottom:0}.tunnel{padding:0;overflow:hidden}.tunnel .panelhead{padding:17px 21px}.seg{display:flex;gap:2px;padding:3px;background:#eaf0eb;border:1px solid #d5ded7;border-radius:7px}.seg button{border:0;background:transparent;color:#4d6361;font-size:13px;padding:.4rem .9rem}.seg [aria-pressed=true]{background:#244443;color:#fff}.scope{background:#17262e}.scopehead,.scopefoot{display:flex;align-items:center;font-size:10px;letter-spacing:.09em;color:#d5e4e1;padding:10px 18px;gap:14px}.scopehead{justify-content:space-between;border-bottom:1px solid #375057}.scopehead b{color:#77d1c9;font-size:16px}.scopefoot{min-height:32px;letter-spacing:.01em;border-top:1px solid #375057;padding-block:6px}.scopefoot span,.plotlegend span{display:inline-flex;align-items:center;gap:5px}.dot{display:inline-block;width:7px;height:7px;border-radius:100%;background:#92dbc2}.key{display:inline-block;width:16px;height:3px;background:#5cb9bd}.slow{background:#6489b3}.fast{background:#b7efc9}.base{background:#a96030}.scope svg,#thumb,#plot{width:100%;display:block}.windrow{display:flex;align-items:center;gap:13px;padding:13px 21px;border-bottom:1px solid var(--line)}.windrow label{white-space:nowrap;margin:0}.windrow input{flex:1;min-width:45px}.windrow output{font-weight:700;font-size:14px;min-width:68px}.metrics,.raceMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.metrics{padding:17px 0}.metric,.raceMetrics>div{padding:0 18px}.metric+.metric,.raceMetrics>div+div{border-left:1px solid var(--line)}.metric small,.raceMetrics small{display:block;color:#4a6462;font-size:11px}.metric strong,.raceMetrics strong{font-size:clamp(1.2rem,2.2vw,1.95rem);letter-spacing:-.055em;line-height:1.45;font-variant-numeric:tabular-nums}.metric em,.raceMetrics em{font-style:normal;font-size:.82rem;font-weight:600;color:var(--muted);margin-left:4px}.feedback{background:#eaf2ec;border-top:1px solid #dbe6dd;padding:10px 19px;font-size:13px}.design>label,.dim,label{font-size:13px;font-weight:650;display:block}.design>label,label{margin:8px 0 5px}select,input[type=number]{min-width:0;width:100%;padding:.55rem .65rem;border:1px solid #b6c3bc;border-radius:5px;background:white;color:var(--ink)}input[type=range],input[type=checkbox]{accent-color:var(--teal)}input[type=range]{cursor:pointer}.dim{display:grid;grid-template-columns:1fr 82px;gap:4px 10px;align-items:center;padding-top:8px}.dim input[type=range]{grid-column:1/3;width:100%;margin:0}.dim label{margin:0}.dim input[type=number]{padding:.35rem}.impsummary{font-size:12px;color:#526760;overflow-wrap:anywhere;margin:13px 0}.wide{width:100%}.primary{background:var(--teal);color:white;border-color:var(--teal)}.primary:hover{background:#0b4c48;color:white}.actions,.lockrow,.caprow,.plotlegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions{margin-top:10px}.actions button{font-size:13px}.tracklabel,.badge{background:#e6efe9;color:#1d655b;font-size:12px;padding:6px 9px;border-radius:4px;font-weight:700}.badge.fail{background:#fae5d2;color:#873d12}.raceMetrics{margin:17px 0 5px}.raceMetrics>div:first-child{padding-left:0}.plotlegend{font-size:12px;gap:17px;margin-bottom:8px}.plotlegend .key:not(.base){background:#16756d}.plotlegend [hidden],[hidden]{display:none!important}.lower p,#setup>p,#rules>p,#math>p{font-size:14px}.lockrow,.caprow{margin:10px 0}.lockrow{gap:16px}.lockrow label,.caprow label{margin:1px 0}.caprow{justify-content:space-between;border-block:1px solid var(--line);padding:10px 0}.caprow input[type=number]{width:75px}#optResult,#importMessage{font-size:14px;line-height:1.5;margin-top:10px}#optResult:empty,#importMessage:empty{display:none}#setup,#rules,#math{margin:16px 0}details{border-top:1px solid var(--line);padding:10px 0 0;margin-top:12px}summary{cursor:pointer;color:#244e49;font-weight:660;font-size:14px}details p{margin:.6em 0}details ul{padding-left:20px}.inputgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:5px 18px;margin-top:12px}.inputgrid label select,.inputgrid label input{display:block;margin-top:4px}.inputgrid small{font-size:11px;font-weight:400;display:block;margin-top:4px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}td,th{padding:6px 9px;border-bottom:1px solid #dce4de;text-align:left}th{background:#edf3ed}tr.fail td:last-child{color:#983b16;font-weight:bold}.equation{background:#eef3ec;color:#233f3a;padding:8px 11px;border-radius:4px;font:14px/1.6 Consolas,monospace;overflow-wrap:anywhere}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#193d3b;color:white;border-radius:7px;max-width:90%;padding:10px 16px;z-index:10}.toast:empty{display:none}footer{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:17px 0 30px;color:#526662;font-size:12px}dialog{max-width:min(580px,94vw);max-height:90vh;overflow:auto}dialog::backdrop{background:#0b1c24ab}.dialoghead h2{margin-bottom:0}.dialoghead+p{font-size:14px;margin-top:8px}.filelabel{padding:12px;background:#edf3ed;border:1px dashed #8fa9a2;border-radius:6px}.filelabel input{display:block;max-width:100%;margin-top:7px}.two{grid-template-columns:1fr 1fr}#thumb{background:#1c3038;border-radius:6px;margin-top:10px}#review small{display:block}.error{color:#913a1b}#applyOpt{margin-top:8px}section{scroll-margin-top:10px}
+@media(min-width:1550px){main,.barinner{width:1320px}}@media(max-width:900px){.bench{grid-template-columns:minmax(0,1.65fr) minmax(235px,1fr)}.panel{padding:15px}.tunnel{padding:0}.lower{grid-template-columns:1fr 1fr}.metric{padding:0 10px}nav{gap:13px}}@media(max-width:720px){main,.barinner{width:94%}.barinner{min-height:48px;flex-wrap:wrap;padding:8px 0}nav{gap:14px;flex-wrap:wrap}nav a{font-size:11px}.intro{align-items:flex-start;flex-wrap:wrap;padding:18px 0}.intro p{font-size:14px}.bench,.lower{grid-template-columns:1fr}.windrow{padding:10px;gap:7px}.scopehead,.scopefoot{padding-inline:10px}.inputgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{padding:10px 0}.tunnel .panelhead{padding:12px}.caprow>label{font-size:12px}footer{gap:12px;flex-wrap:wrap}.scopefoot{font-size:9px;gap:9px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}@media print{.bar,.intro button,.design,.seg,#opt,button,dialog,.toast,footer{display:none!important}.bench,.lower{display:block}.panel{break-inside:avoid}main{width:100%}body{background:white}}
+.sample{border-left:3px solid #d79247;border-radius:0 5px 5px 0;background:#faf1e2;padding:9px 12px;margin:10px 0 12px}.sample strong{font-size:14px;color:#633e20}.sample p{font-size:13px;color:#604e3c;margin:3px 0}.sample .actions{margin-top:6px}.sample button{font-size:12px;padding:4px 8px;color:#604323;border-color:#c9ae88}
+.sketchbox{margin-top:14px;border:1px solid #c9d8ce;border-radius:7px;background:#f1f5ed;padding:9px 10px}.sketchbox h3{font-size:15px}.drawkey{display:flex;gap:13px;font:12px Consolas,monospace;color:#176352;margin-top:4px}.drawkey span+span{color:#825837}.sketchbox svg{display:block;width:100%}.sketchbox p{font-size:12px;line-height:1.35;border-top:1px solid #c9d8ce;padding-top:5px}.design{align-self:start}.bench{align-items:start}
+.tunnel .sketchbox{display:grid;grid-template-columns:minmax(130px,1fr) minmax(150px,1.45fr);align-items:center;border-radius:0;margin:0;border:0;border-top:1px solid #cddbd2;padding:8px 20px}.sketchbox .drawkey{margin:6px 0}.sketchbox p{border:0}.tunnel .sketchbox svg{max-height:150px}@media(max-width:520px){.tunnel .sketchbox{grid-template-columns:1fr;padding:10px}.tunnel .sketchbox svg{max-height:135px}}
+</style></head><body>
+<header class="bar"><div class="barinner"><a class="brand" href="https://macjrs2198.github.io/cvs-robotics-lab/"><i class="mark" aria-hidden="true"></i>CVS <b>Robotics Lab</b></a><nav aria-label="Lab sections"><a href="#tunnel">Wind tunnel</a><a href="#race">Race test</a><a href="#rules">Standards</a><a href="#math">Calculations</a></nav></div></header>
+<main><div class="intro"><div><div class="eyebrow"><i class="checker"></i> METRIC 500</div><h1>CO₂ Dragster Lab</h1><p>Shape a car, measure drag, and race the clock on a 20-meter track.</p></div><button class="outline" id="pin">＋ Pin comparison</button></div>
+<div class="bench"><section class="panel tunnel" id="tunnel"><div class="panelhead"><div><div class="eyebrow">AERODYNAMICS</div><h2>Wind tunnel</h2></div><div class="seg" aria-label="Tunnel view"><button data-view="side" aria-pressed="true">Side</button><button data-view="top" aria-pressed="false">Top</button></div></div>
+<div class="scope"><div class="scopehead"><span><i class="dot"></i> AIRFLOW <b>→</b></span><span id="viewTitle">SIDE ELEVATION</span></div><svg id="tunnelSvg" viewBox="0 0 800 320" role="img" aria-label="Car silhouette and calculated two-dimensional streamlines"></svg><div class="scopefoot"><span>Relative airspeed</span><span><i class="key slow"></i>Slower</span><span><i class="key"></i>Inlet</span><span><i class="key fast"></i>Faster</span></div></div>
+<div class="windrow"><label for="wind">Tunnel airspeed</label><input type="range" id="wind" min="0" max="35" step=".5" value="15"><output id="windValue" for="wind"></output></div>
+<div class="metrics" id="metrics"></div><p class="feedback" id="tunnelTip"></p><section class="sketchbox" aria-label="Live design comparison"><div><h3>Live design drawing</h3><div class="drawkey"><span>━ Current</span><span>┄ Starter</span></div><p id="liveDelta"></p></div><svg id="liveDrawing" viewBox="0 0 380 170" role="img" aria-label="Live side and top views over the starter drawing at the same scale"></svg></section></section>
+<section class="panel design"><div class="eyebrow">DESIGN BENCH</div><h2>Body geometry</h2>
+<div class="sample"><strong id="sampleName">Sample loaded · Creek Valley Streamliner</strong><p id="sampleHint">Start at 15 m/s. Predict the drag at 30 m/s, then try it.</p><div class="actions"><button id="sampleAction">Try 30 m/s</button><button id="resume" hidden>Resume previous design</button></div></div>
+<label for="shape">Starting profile</label><select id="shape"><option value="stream">Streamliner</option><option value="wedge">Wedge</option><option value="block">Square block</option></select>
+<div id="dimensions"></div><div class="impsummary" id="profileStatus"></div>
+<button class="primary wide" id="openImport">↑ &nbsp; Import DXF or SVG</button><div class="actions"><button id="save">Save design</button><button id="load">Open saved design</button></div><input hidden type="file" id="projectFile" accept=".json"></section></div>
+<div class="lower"><section class="panel" id="race"><div class="panelhead"><div><div class="eyebrow">TRACK TEST</div><h2>Race performance</h2></div><span class="tracklabel">20 m</span></div><div id="raceMetrics" class="raceMetrics"></div><svg id="plot" viewBox="0 0 592 194" role="img" aria-label="Speed versus time, current design and pinned comparison"></svg><div class="plotlegend"><span><i class="key"></i>Current</span><span id="pinnedLegend" hidden><i class="key base"></i>Pinned</span></div><p id="comparison">Pin a design to compare another run against it.</p><button id="unpin" hidden>Clear comparison</button><details><summary>Race splits and Newton’s laws</summary><div id="splits"></div></details></section>
+<section class="panel" id="opt"><div class="eyebrow">DESIGN EXPLORATION</div><h2>Optimize a design</h2><p>Search body sizes that fit the modeled Metric 500 limits. Lock any dimensions you want to keep.</p><label for="goal">Optimization goal</label><select id="goal"><option value="time">Fastest predicted 20 m time</option><option value="drag">Lowest drag at tunnel airspeed</option></select>
+<div class="lockrow"><label><input type="checkbox" id="lockLength" checked> Length</label><label><input type="checkbox" id="lockWidth"> Width</label><label><input type="checkbox" id="lockHeight"> Height</label></div><div class="caprow"><label><input type="checkbox" id="cap"> Add a classroom drag limit</label><label><input type="number" id="maxDrag" min=".001" max="20" step="any" value=".7" aria-label="Maximum classroom drag in newtons"> N</label></div>
+<button class="primary" id="search">Find best fit</button><div id="optResult" role="status"></div><button id="applyOpt" hidden>Use these dimensions</button></section></div>
+<section class="panel" id="setup"><div class="eyebrow">TEST SETUP</div><h2>Wheels, mass &amp; track conditions</h2><p>Change these inputs to match your kit. Enter a measured mass or drag coefficient when you have one.</p>
+<details><summary>Wheels and axle placement</summary><div class="inputgrid" id="wheels"></div></details><details><summary>Body material and race model</summary><div class="inputgrid" id="model"></div></details><details><summary>Hardware and inspection measurements</summary><div class="inputgrid" id="hardware"></div></details></section>
+<section class="panel" id="rules"><div class="panelhead"><div><div class="eyebrow">SKILLSUSA NEBRASKA</div><h2>Metric 500 standards</h2></div><span id="fitBadge" class="badge"></span></div><p id="fitText"></p><details id="ruleList"><summary>See dimensions and limits</summary><div class="tablewrap"><table><thead><tr><th>Check</th><th>Design</th><th>Limit</th><th>Result</th></tr></thead><tbody id="ruleRows"></tbody></table></div></details>
+<details><summary>Stock, physical inspection and contest drawing</summary><p>The starting wood blank is 305 × 42 mm, with a 20 mm front and 70 mm rear. The nominal chamber is 20 mm across and 51 mm deep, parallel to the base. Its center is 31–35 mm above the bottom.</p><ul><li>Verify one-piece wood construction, integral features and entirely plastic wheels. Check both screw eyes are centered along the bottom.</li><li>Measure at least 3 mm of wood around the entire chamber on the physical car. Two projected outlines can only rule out insufficient clearance. A passing projection still needs inspection.</li><li>Compare the finished shape directly with your blank and measure the assembled car with wheels. Check clearances, hardware and readiness before check-in.</li><li>Submit a metric top and side drawing on 11 × 17 or 12 × 18 inch paper. An end view is optional. The title block contains only “Entry Number _____”.</li></ul><p>Judging allocates 10 points for design, 15 for drawing, 15 for construction, and up to 60 for race placing. The race model predicts a time. Official placing comes from the event.</p><small>Source · Supplied Metric 500 Dragster contest regulations, printed pages 6–9.</small></details></section>
+<section class="panel" id="math"><div class="eyebrow">ENGINEERING NOTEBOOK</div><h2>Show the calculations</h2><p>Open a calculation to follow the numbers for the current design.</p><div id="formulaList"></div></section>
+<footer>Creek Valley Schools <span>CVS Robotics Lab · Metric 500</span></footer></main>
+<dialog id="importBox"><form method="dialog" class="dialoghead"><div><div class="eyebrow">CAD WORKBENCH</div><h2>Import a body outline</h2></div><button value="cancel" aria-label="Close import">×</button></form>
+<p>In Autodesk Inventor or Fusion, export a closed 2D sketch as DXF. In Tinkercad, put the workplane through the body in the desired orientation and export the selected shape as SVG. Use the body alone, with the nose facing left.</p>
+<div class="inputgrid two"><label>Drawing view<select id="importView"><option value="side">Side profile</option><option value="top">Top profile</option></select></label><label>DXF drawing units<select id="units"><option value="">Read from file</option><option value="mm">Millimeters</option><option value="in">Inches</option><option value="cm">Centimeters</option><option value="m">Meters</option></select></label></div>
+<label class="filelabel">Choose a DXF or SVG<input id="cadFile" type="file" accept=".dxf,.svg"></label><div id="importMessage" role="status"></div><div id="review" hidden><label>Closed outline<select id="loop"></select></label><svg id="thumb" viewBox="0 0 420 130" aria-label="Selected outline preview" role="img"></svg><div class="actions"><button id="rotate">Rotate 90°</button><button id="reverse">Flip nose</button><button id="invert">Flip vertically</button></div><p id="readSize"></p><label>Body length after import (mm)<input type="number" min="20" max="600" step="any" id="calibrate"></label><small>Both views share this length. The new outline scales proportionally. Only the selected exterior contour is used. Weigh the car to account for cutouts.</small><div class="actions"><button class="primary" id="applyImport">Use this outline</button></div></div></dialog>
+<div class="toast" id="status" role="status" aria-live="polite"></div><script>// Planar sketch reader shared with CVS Gear Cutter (gear-cam/dxf.js and spline.js).
+const readSketchDXF = (()=>{
+/** Flatten clamped, positive-weight 2D B-splines without changing their shape first.
+ * Internal knots are raised to degree multiplicity (Boehm knot insertion), then
+ * rational Bezier pieces are split using homogeneous de Casteljau subdivision.
+ * A piece is replaced by a chord only when its entire projected control hull
+ * lies within tolerance of the chord. Positive weights make that a curve bound.
+ */
+
+function blend(a, b, alpha) {
+  return { x: (1 - alpha) * a.x + alpha * b.x,
+    y: (1 - alpha) * a.y + alpha * b.y, w: (1 - alpha) * a.w + alpha * b.w };
+}
+
+function project(point) {
+  const p = { x: point.x / point.w, y: point.y / point.w };
+  if (!(point.w > 0) || !Number.isFinite(p.x) || !Number.isFinite(p.y)) {
+    throw new Error('DXF SPLINE weights are numerically unstable; export it as a 2D polyline.');
+  }
+  return p;
+}
+
+function segmentDistance(point, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const lengthSq = dx * dx + dy * dy;
+  const t = lengthSq ? Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / lengthSq)) : 0;
+  return Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy);
+}
+
+function flattenSpline({ degree, knots, controlPoints, weights = [],
+  tolerance = 0.02, maxPoints = 6000 }) {
+  if (!Number.isInteger(degree) || degree < 1 || degree > 8) {
+    throw new Error('DXF SPLINE degree must be 1 to 8; export other curves as 2D polylines.');
+  }
+  if (!Array.isArray(controlPoints) || controlPoints.length < degree + 1 || controlPoints.length > maxPoints) {
+    throw new Error('DXF SPLINE needs a valid set of control points; export fit-only splines as 2D polylines.');
+  }
+  if (!Array.isArray(knots) || knots.length !== controlPoints.length + degree + 1 ||
+      knots.some((u, i) => !Number.isFinite(u) || (i > 0 && u < knots[i - 1]))) {
+    throw new Error('DXF SPLINE has invalid, unsorted, or mismatched knots.');
+  }
+  if (controlPoints.some(p => !Number.isFinite(p?.x) || !Number.isFinite(p?.y) ||
+      Math.abs(p.x) > 10000 || Math.abs(p.y) > 10000)) {
+    throw new Error('DXF SPLINE control coordinates must be finite and within +/-10000 mm.');
+  }
+  const start = knots[degree], end = knots[controlPoints.length];
+  const range = end - start;
+  if (!(range > 0) || !Number.isFinite(range) ||
+      !knots.slice(0, degree + 1).every(u => u === start) ||
+      !knots.slice(-degree - 1).every(u => u === end)) {
+    throw new Error('DXF SPLINE must have clamped endpoints; export periodic or unclamped splines as 2D polylines.');
+  }
+  if (!Array.isArray(weights) || (weights.length && weights.length !== controlPoints.length) ||
+      weights.some(w => !Number.isFinite(w) || w <= 0)) {
+    throw new Error('DXF SPLINE needs one positive weight per control point, or no weights.');
+  }
+  if (!(Number.isFinite(tolerance) && tolerance > 0) || !Number.isInteger(maxPoints) || maxPoints < 3 || maxPoints > 6000) {
+    throw new Error('DXF SPLINE sampling limits are invalid.');
+  }
+  let u = knots.map(k => (k - start) / range);
+  const runs = [];
+  for (const k of u.slice(degree + 1, -degree - 1)) {
+    if (runs.at(-1)?.value === k) runs.at(-1).count++;
+    else runs.push({ value: k, count: 1 });
+  }
+  if (runs.some(k => k.value <= 0 || k.value >= 1 || k.count > degree)) {
+    throw new Error('DXF SPLINE has invalid or discontinuous internal knots; split or simplify it in CAD.');
+  }
+  const expandedCount = controlPoints.length + runs.reduce((sum, k) => sum + degree - k.count, 0);
+  if (expandedCount > 6000) throw new Error('DXF SPLINE needs too many Bezier controls; simplify the drawing.');
+  const w = weights.length ? weights : controlPoints.map(() => 1);
+  const largest = Math.max(...w);
+  let controls = controlPoints.map((p, i) => {
+    const weight = w[i] / largest;
+    if (!(weight > 0)) throw new Error('DXF SPLINE weight range is too large; export it as a 2D polyline.');
+    return { x: p.x * weight, y: p.y * weight, w: weight };
+  });
+  for (const run of runs) {
+    for (let multiplicity = run.count; multiplicity < degree; multiplicity++) {
+      let span = degree;
+      while (u[span + 1] <= run.value) span++;
+      const n = controls.length - 1;
+      const next = new Array(controls.length + 1);
+      for (let i = 0; i <= span - degree; i++) next[i] = controls[i];
+      for (let i = span - multiplicity; i <= n; i++) next[i + 1] = controls[i];
+      for (let i = span - degree + 1; i <= span - multiplicity; i++) {
+        const alpha = (run.value - u[i]) / (u[i + degree] - u[i]);
+        if (!Number.isFinite(alpha) || alpha < 0 || alpha > 1) {
+          throw new Error('DXF SPLINE knot refinement is unstable; export it as a 2D polyline.');
+        }
+        next[i] = blend(controls[i - 1], controls[i], alpha);
+      }
+      u = [...u.slice(0, span + 1), run.value, ...u.slice(span + 1)];
+      controls = next;
+    }
+  }
+  const points = [project(controls[0])];
+  function sample(piece, depth = 0) {
+    const projected = piece.map(project);
+    const a = projected[0], b = projected.at(-1);
+    if (projected.every(p => segmentDistance(p, a, b) <= tolerance)) {
+      points.push(b);
+      if (points.length > maxPoints + 1) throw new Error('DXF SPLINE exceeds the vertex limit; simplify the drawing.');
+      return;
+    }
+    if (depth >= 24) throw new Error('DXF SPLINE cannot reach the curve tolerance; simplify the drawing.');
+    let level = piece;
+    const left = [level[0]], right = [level.at(-1)];
+    while (level.length > 1) {
+      level = level.slice(0, -1).map((point, i) => blend(point, level[i + 1], 0.5));
+      left.push(level[0]); right.push(level.at(-1));
+    }
+    sample(left, depth + 1);
+    sample(right.reverse(), depth + 1);
+  }
+  for (let i = 0; i < controls.length - 1; i += degree) sample(controls.slice(i, i + degree + 1));
+  return points;
+}
+
+/** Import closed 2D DXF profiles as millimeter point arrays for CAM. */
+
+
+const MM_PER_INCH = 25.4;
+const MAX_PROFILES = 100;
+const MAX_POINTS = 6000;
+// Legacy POLYLINE uses one VERTEX entity for every point, so the raw entity
+// count can exceed the profile count by thousands even in a small drawing.
+const MAX_ENTITIES = 200000;
+const TOLERANCE_MM = 0.02;
+const JOIN_TOLERANCE_MM = 0.0001;
+const ANNOTATIONS = new Set(['TEXT', 'MTEXT', 'DIMENSION', 'LEADER', 'MULTILEADER','POINT']);
+
+function number(value, description) {
+  if (value == null || String(value).trim() === '' || !Number.isFinite(Number(value))) {
+    throw new Error(`DXF ${description} is missing or invalid.`);
+  }
+  return Number(value);
+}
+
+function first(groups, code, fallback) {
+  return groups.find((g) => g.code === code)?.value ?? fallback;
+}
+
+function planar(groups, type) {
+  for (const [code, expected] of [[30, 0], [38, 0], [39, 0], [210, 0], [220, 0], [230, 1]]) {
+    const value = first(groups, code);
+    if (value != null && Math.abs(number(value, `${type} coordinate ${code}`) - expected) > 1e-9) {
+      throw new Error(`DXF ${type} is not flat in the XY plane (group ${code}).`);
+    }
+  }
+}
+
+function pointDistance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+function arcPoints(a, b, bulge, tolerance = TOLERANCE_MM) {
+  if (Math.abs(bulge) < 1e-12) return [{ x: b.x, y: b.y }];
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const chord = Math.hypot(dx, dy);
+  if (chord < 1e-6) throw new Error('DXF bulge arc has identical endpoints.');
+  const centerOffset = chord * (1 - bulge * bulge) / (4 * bulge);
+  const center = { x: (a.x + b.x) / 2 - dy / chord * centerOffset,
+    y: (a.y + b.y) / 2 + dx / chord * centerOffset };
+  const radius = pointDistance(a, center);
+  const sweep = 4 * Math.atan(bulge);
+  const maxStep = 2 * Math.acos(Math.max(-1, Math.min(1, 1 - tolerance / radius)));
+  const steps = Math.max(2, Math.ceil(Math.abs(sweep) / maxStep));
+  if (steps > MAX_POINTS) throw new Error('DXF bulge arc needs too many vertices; simplify the drawing.');
+  const start = Math.atan2(a.y - center.y, a.x - center.x);
+  const result = [];
+  for (let i = 1; i < steps; i++) {
+    const angle = start + sweep * i / steps;
+    result.push({ x: center.x + radius * Math.cos(angle),
+      y: center.y + radius * Math.sin(angle) });
+  }
+  result.push({ x: b.x, y: b.y });
+  return result;
+}
+
+function close(points, description) {
+  const distinct = pointDistance(points[0], points.at(-1)) <= 1e-6 ? points.length - 1 : points.length;
+  if (distinct < 3 || distinct > MAX_POINTS) {
+    throw new Error(`DXF ${description} must have 3 to ${MAX_POINTS} vertices.`);
+  }
+  if (pointDistance(points[0], points.at(-1)) > 1e-6) points.push({ ...points[0] });
+  return points;
+}
+
+function samplePolyline(vertices, layer, flags, type, id) {
+  const coincident = vertices.length >= 2 && pointDistance(vertices[0], vertices.at(-1)) < 1e-6;
+  const closed = Boolean(flags & 1) || coincident;
+  if (coincident) vertices.pop();
+  if (vertices.length < 2) throw new Error(`DXF ${type} needs at least two distinct vertices.`);
+  let points = [{ x: vertices[0].x, y: vertices[0].y }];
+  for (let i = 0; i < vertices.length - (closed ? 0 : 1); i++) {
+    const v = vertices[i], next = vertices[(i + 1) % vertices.length];
+    points.push(...arcPoints(v, next, v.bulge));
+    if (points.length > MAX_POINTS + 1) throw new Error('DXF profile exceeds the vertex limit.');
+  }
+  if (closed) points = close(points, type);
+  return { id, layer, kind: 'polyline', sourceEntity: type, closed, points };
+}
+
+function polyline(groups, scale, id) {
+  planar(groups, 'LWPOLYLINE');
+  const layer = first(groups, 8, '0');
+  const flags = number(first(groups, 70, '0'), 'LWPOLYLINE flags');
+  const declared = number(first(groups, 90), 'LWPOLYLINE vertex count');
+  const vertices = [];
+  let current;
+  for (const { code, value } of groups) {
+    if (code === 10) {
+      current = { x: number(value, 'LWPOLYLINE X') * scale, y: null, bulge: 0 };
+      vertices.push(current);
+    } else if (code === 20 && current) current.y = number(value, 'LWPOLYLINE Y') * scale;
+    else if (code === 42 && current) current.bulge = number(value, 'LWPOLYLINE bulge');
+    else if ([40, 41, 43].includes(code) && Math.abs(number(value, 'LWPOLYLINE width')) > 1e-12) {
+      throw new Error('DXF LWPOLYLINE has nonzero width; convert it to a closed centerline profile first.');
+    }
+  }
+  if (vertices.length !== declared || vertices.some((v) => v.y == null)) {
+    throw new Error('DXF LWPOLYLINE has incomplete or mismatched XY vertices.');
+  }
+  return samplePolyline(vertices, layer, flags, 'LWPOLYLINE', id);
+}
+
+function legacyPolyline(header, vertexEntities, scale, id) {
+  planar(header.groups, 'POLYLINE');
+  const layer = first(header.groups, 8, '0');
+  const flags = number(first(header.groups, 70, '0'), 'POLYLINE flags');
+  if (flags & ~129) {
+    throw new Error('DXF POLYLINE is a mesh, 3D, or curve-fit entity; only closed 2D profiles are supported.');
+  }
+  const vertices = vertexEntities.map(entity => {
+    planar(entity.groups, 'VERTEX');
+    if (number(first(entity.groups, 70, '0'), 'VERTEX flags') !== 0) {
+      throw new Error('DXF POLYLINE contains curve-fit, mesh, or 3D vertices; convert it to a closed 2D profile.');
+    }
+    for (const code of [40, 41]) {
+      const value = first(entity.groups, code);
+      if (value != null && Math.abs(number(value, 'VERTEX width')) > 1e-12) {
+        throw new Error('DXF POLYLINE has nonzero width; convert it to a closed centerline profile first.');
+      }
+    }
+    return {
+      x: number(first(entity.groups, 10), 'VERTEX X') * scale,
+      y: number(first(entity.groups, 20), 'VERTEX Y') * scale,
+      bulge: number(first(entity.groups, 42, '0'), 'VERTEX bulge'),
+    };
+  });
+  return samplePolyline(vertices, layer, flags, 'POLYLINE', id);
+}
+
+function circle(groups, scale, id) {
+  planar(groups, 'CIRCLE');
+  const center = { x: number(first(groups, 10), 'CIRCLE center X') * scale,
+    y: number(first(groups, 20), 'CIRCLE center Y') * scale };
+  const radius = number(first(groups, 40), 'CIRCLE radius') * scale;
+  if (radius <= 0) throw new Error('DXF CIRCLE radius must be positive.');
+  const angularStep = 2 * Math.acos(Math.max(-1, Math.min(1, 1 - TOLERANCE_MM / radius)));
+  const segments = Math.max(48, Math.ceil(2 * Math.PI / angularStep));
+  if (segments > MAX_POINTS) throw new Error('DXF circle is too large to sample at the required accuracy.');
+  const points = Array.from({ length: segments }, (_, i) => ({
+    x: center.x + radius * Math.cos(2 * Math.PI * i / segments),
+    y: center.y + radius * Math.sin(2 * Math.PI * i / segments),
+  }));
+  return { id, layer: first(groups, 8, '0'), kind: 'circle', sourceEntity: 'CIRCLE',
+    closed: true, center, radius, points: close(points, 'CIRCLE') };
+}
+
+function line(groups, scale, order) {
+  planar(groups, 'LINE');
+  const endZ = first(groups, 31);
+  if (endZ != null && Math.abs(number(endZ, 'LINE end Z')) > 1e-9) {
+    throw new Error('DXF LINE is not flat in the XY plane (group 31).');
+  }
+  const start = { x: number(first(groups, 10), 'LINE start X') * scale,
+    y: number(first(groups, 20), 'LINE start Y') * scale };
+  const end = { x: number(first(groups, 11), 'LINE end X') * scale,
+    y: number(first(groups, 21), 'LINE end Y') * scale };
+  if (pointDistance(start, end) < 1e-5) throw new Error('DXF LINE is too short to cut.');
+  return { points: [start, end], layer: first(groups, 8, '0'), sourceEntity: 'LINE', order };
+}
+
+function arc(groups, scale, order) {
+  planar(groups, 'ARC');
+  const center = { x: number(first(groups, 10), 'ARC center X') * scale,
+    y: number(first(groups, 20), 'ARC center Y') * scale };
+  const radius = number(first(groups, 40), 'ARC radius') * scale;
+  if (radius <= 0) throw new Error('DXF ARC radius must be positive.');
+  const start = number(first(groups, 50), 'ARC start angle') * Math.PI / 180;
+  const end = number(first(groups, 51), 'ARC end angle') * Math.PI / 180;
+  const sweep = ((end - start) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+  if (sweep < 1e-12) throw new Error('DXF ARC has equal start and end angles; use CIRCLE for a full circle.');
+  const maxStep = 2 * Math.acos(Math.max(-1, Math.min(1, 1 - TOLERANCE_MM / radius)));
+  const count = Math.max(2, Math.ceil(sweep / maxStep));
+  if (count > MAX_POINTS) throw new Error('DXF arc needs too many vertices; simplify the drawing.');
+  const points = Array.from({ length: count + 1 }, (_, i) => {
+    const angle = start + sweep * i / count;
+    return { x: center.x + radius * Math.cos(angle), y: center.y + radius * Math.sin(angle) };
+  });
+  return { points, layer: first(groups, 8, '0'), sourceEntity: 'ARC', order };
+}
+
+function spline(groups, scale) {
+  planar(groups, 'SPLINE');
+  const values = code => groups.filter(g => g.code === code).map(g => number(g.value, `SPLINE group ${code}`));
+  for (const code of [30, 31, 32, 33]) {
+    if (values(code).some(z => Math.abs(z) > 1e-9)) throw new Error('DXF SPLINE is not flat in the XY plane.');
+  }
+  const flags = number(first(groups, 70, '0'), 'SPLINE flags');
+  if (!Number.isInteger(flags) || flags < 0 || flags > 31) throw new Error('DXF SPLINE flags are invalid.');
+  if (flags & 2) throw new Error('DXF SPLINE is periodic; export it as a closed 2D polyline.');
+  const xs = values(10), ys = values(20), zs = values(30), knots = values(40), weights = values(41);
+  if (xs.length !== number(first(groups, 73), 'SPLINE control count') || ys.length !== xs.length ||
+      (zs.length && zs.length !== xs.length) || knots.length !== number(first(groups, 72), 'SPLINE knot count')) {
+    throw new Error('DXF SPLINE has incomplete or mismatched control points or knots.');
+  }
+  const points = flattenSpline({ degree: number(first(groups, 71), 'SPLINE degree'), knots, weights,
+    controlPoints: xs.map((x, i) => ({ x: x * scale, y: ys[i] * scale })), tolerance: TOLERANCE_MM, maxPoints: MAX_POINTS });
+  const closed = pointDistance(points[0], points.at(-1)) <= JOIN_TOLERANCE_MM;
+  if (flags & 1 && !closed) throw new Error('DXF SPLINE is marked closed but its endpoints do not meet; re-export a closed contour.');
+  if (closed) { points[points.length - 1] = { ...points[0] }; close(points, 'SPLINE'); }
+  return { layer: first(groups, 8, '0'), kind: 'polyline', sourceEntity: 'SPLINE', closed, points };
+}
+
+// Join entire sampled segments, including reversed curves. Never replace an arc
+// with its chord or bridge a gap beyond the endpoint matching tolerance.
+function stitchSegments(segmentsToJoin) {
+  const byLayer = new Map();
+  for (const segment of segmentsToJoin) {
+    if (!byLayer.has(segment.layer)) byLayer.set(segment.layer, []);
+    byLayer.get(segment.layer).push(segment);
+  }
+  const loops = [];
+  for (const [layer, segments] of byLayer) {
+    const description = [...new Set(segments.map(s => s.sourceEntity))].join('/');
+    const nodes = [], buckets = new Map(), edges = [];
+    function nodeFor(point) {
+      const x = Math.round(point.x / JOIN_TOLERANCE_MM);
+      const y = Math.round(point.y / JOIN_TOLERANCE_MM);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        for (const id of buckets.get(`${x + dx},${y + dy}`) ?? []) {
+          if (pointDistance(nodes[id].point, point) <= JOIN_TOLERANCE_MM) return id;
+        }
+      }
+      const id = nodes.length;
+      nodes.push({ point, edges: [] });
+      const key = `${x},${y}`;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(id);
+      return id;
+    }
+    for (const segment of segments) {
+      const a = nodeFor(segment.points[0]), b = nodeFor(segment.points.at(-1));
+      if (a === b) throw new Error(`DXF ${description} on layer "${layer}" collapses at its endpoints.`);
+      const id = edges.length;
+      edges.push({ a, b, order: segment.order, points: segment.points, sourceEntity: segment.sourceEntity });
+      nodes[a].edges.push(id); nodes[b].edges.push(id);
+    }
+    for (const node of nodes) {
+      if (node.edges.length !== 2) {
+        throw new Error(`DXF ${description} path on layer "${layer}" is ${node.edges.length < 2 ? 'open' : 'branched'} near ` +
+          `(${node.point.x.toFixed(3)}, ${node.point.y.toFixed(3)}) mm. Make separate closed contours.`);
+      }
+    }
+    const visited = new Set();
+    for (let initial = 0; initial < edges.length; initial++) {
+      if (visited.has(initial)) continue;
+      const startNode = edges[initial].a;
+      let current = startNode, edgeId = initial;
+      const points = [{ ...nodes[startNode].point }];
+      const types = new Set();
+      let firstOrder = Infinity;
+      do {
+        if (visited.has(edgeId)) throw new Error(`DXF ${description} path on layer "${layer}" is ambiguous.`);
+        visited.add(edgeId);
+        const edge = edges[edgeId];
+        firstOrder = Math.min(firstOrder, edge.order);
+        types.add(edge.sourceEntity);
+        const forward = edge.a === current;
+        const sampled = forward ? edge.points : [...edge.points].reverse();
+        for (const point of sampled.slice(1, -1)) points.push({ ...point });
+        current = forward ? edge.b : edge.a;
+        points.push({ ...nodes[current].point });
+        if (points.length > MAX_POINTS + 1) throw new Error('DXF joined contour exceeds the vertex limit.');
+        if (current === startNode) break;
+        edgeId = nodes[current].edges.find((id) => !visited.has(id));
+        if (edgeId == null) throw new Error(`DXF ${description} path on layer "${layer}" is open.`);
+      } while (true);
+      loops.push({ order: firstOrder, layer, kind: 'polyline', sourceEntity: [...types].join('/'),
+        closed: true, points: close(points, 'joined contour') });
+    }
+  }
+  return loops;
+}
+
+function groupsFromText(text) {
+  if (typeof text !== 'string' || text.length > 10_000_000) throw new Error('DXF must be text and under 10 MB.');
+  const lines = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
+  while (lines.at(-1) === '') lines.pop();
+  if (lines.length % 2 !== 0) throw new Error('DXF has an incomplete group code/value pair.');
+  const groups = [];
+  for (let i = 0; i < lines.length; i += 2) {
+    if (!/^\s*\d+\s*$/.test(lines[i])) throw new Error(`DXF group code is invalid near line ${i + 1}.`);
+    groups.push({ code: Number(lines[i]), value: lines[i + 1].trim() });
+  }
+  return groups;
+}
+
+/**
+ * Read closed profiles and join LINE, ARC, SPLINE, and open 2D polylines on each layer.
+ * `$INSUNITS` 1 (inches) and 4 (mm) are supported. For unitless files, pass
+ * `{ unitOverride: 'mm' }` or `'in'` after confirming the drawing's units.
+ */
+function parseDXF(text, { unitOverride, ignoreAnnotations = false } = {}) {
+  const groups = groupsFromText(text);
+  let section = '', headerVariable = '', insUnits = null;
+  const entities = [];
+  let entity = null;
+  for (let i = 0; i < groups.length; i++) {
+    const group = groups[i];
+    if (group.code === 0 && group.value.toUpperCase() === 'SECTION') {
+      if (groups[i + 1]?.code !== 2) throw new Error('DXF section name is missing.');
+      section = groups[++i].value.toUpperCase();
+      entity = null;
+      continue;
+    }
+    if (group.code === 0 && group.value.toUpperCase() === 'ENDSEC') {
+      if (section === 'ENTITIES' && entity) entities.push(entity);
+      entity = null; section = '';
+      continue;
+    }
+    if (section === 'HEADER') {
+      if (group.code === 9) headerVariable = group.value.toUpperCase();
+      else if (headerVariable === '$INSUNITS' && group.code === 70) insUnits = number(group.value, '$INSUNITS');
+    }
+    if (section === 'ENTITIES') {
+      if (group.code === 0) {
+        if (entity) entities.push(entity);
+        entity = { type: group.value.toUpperCase(), groups: [] };
+      } else if (entity) entity.groups.push(group);
+    }
+  }
+  if (section === 'ENTITIES' && entity) entities.push(entity);
+  if (!entities.length) throw new Error('DXF has no drawing entities to cut.');
+  if (entities.length > MAX_ENTITIES) throw new Error(`DXF exceeds ${MAX_ENTITIES} drawing entities; simplify it.`);
+  const ignoredEntities = [];
+  const cutEntities = entities.filter(entity => {
+    if (!ignoreAnnotations || !ANNOTATIONS.has(entity.type)) return true;
+    const entry = ignoredEntities.find(item => item.type === entity.type);
+    if (entry) entry.count++;
+    else ignoredEntities.push({ type: entity.type, count: 1 });
+    return false;
+  });
+  const unsupported = [...new Set(cutEntities.map((e) => e.type)
+    .filter((type) => !['LWPOLYLINE', 'POLYLINE', 'VERTEX', 'SEQEND', 'CIRCLE', 'LINE', 'ARC', 'SPLINE'].includes(type)))];
+  if (unsupported.length) {
+    const advice = unsupported.every(type => ANNOTATIONS.has(type))
+      ? 'Enable "Skip text and dimensions" to leave these notes out of the cut.'
+      : 'In CAD, explode blocks and convert unsupported curves to 2D polylines. Supported contours use LINE, ARC, SPLINE, POLYLINE, LWPOLYLINE, or CIRCLE.';
+    throw new Error(`Unsupported DXF entities: ${unsupported.join(', ')}. ${advice}`);
+  }
+  if (unitOverride != null && !['mm', 'in', 'cm', 'm'].includes(unitOverride)) {
+    throw new Error('DXF unit override must be mm or in.');
+  }
+  let sourceUnits;
+  if (unitOverride) sourceUnits = unitOverride;
+  else sourceUnits = ({1:'in',4:'mm',5:'cm',6:'m'})[insUnits];
+  if (!sourceUnits) throw new Error('Drawing units are unspecified. Choose the DXF units shown in your CAD sketch and read the file again.');
+  const scale = ({mm:1,in:MM_PER_INCH,cm:10,m:1000})[sourceUnits];
+  const segments = [];
+  const indexed = [];
+  function addProfile(profile, order) {
+    if (profile.closed) indexed.push({ order, ...profile });
+    else segments.push({ ...profile, order });
+  }
+  for (let index = 0; index < cutEntities.length; index++) {
+    const entity = cutEntities[index];
+    if (entity.type === 'LINE') segments.push(line(entity.groups, scale, index));
+    else if (entity.type === 'ARC') segments.push(arc(entity.groups, scale, index));
+    else if (entity.type === 'SPLINE') addProfile(spline(entity.groups, scale), index);
+    else if (entity.type === 'POLYLINE') {
+      const vertexEntities = [];
+      let cursor = index + 1;
+      while (cutEntities[cursor]?.type === 'VERTEX') vertexEntities.push(cutEntities[cursor++]);
+      if (cutEntities[cursor]?.type !== 'SEQEND') {
+        throw new Error('DXF POLYLINE is missing SEQEND after its vertices.');
+      }
+      addProfile(legacyPolyline(entity, vertexEntities, scale, ''), index);
+      index = cursor;
+    } else if (entity.type === 'VERTEX' || entity.type === 'SEQEND') {
+      throw new Error(`DXF ${entity.type} appears without a preceding POLYLINE.`);
+    }
+    else addProfile(entity.type === 'LWPOLYLINE' ?
+      polyline(entity.groups, scale, '') : circle(entity.groups, scale, ''), index);
+  }
+  indexed.push(...stitchSegments(segments));
+  indexed.sort((a, b) => a.order - b.order);
+  if (indexed.length > MAX_PROFILES) throw new Error(`DXF exceeds ${MAX_PROFILES} closed profiles; simplify it.`);
+  const profiles = indexed.map(({ order, ...profile }, index) => ({ ...profile, id: `profile-${index + 1}` }));
+  if (!profiles.length) throw new Error('No closed 2D profiles found in this DXF. Export the part outlines from a sketch.');
+  return { units: 'mm', sourceUnits, profiles, ignoredEntities };
+}
+
+return parseDXF;
+})();
+
+const presets = {
+  stream: {name:"Streamliner",side:[[0,.73],[.04,.61],[.14,.47],[.34,.37],[.52,.12],[.62,0],[.77,.03],[.91,.18],[1,.29],[1,.91],[.94,.98],[.20,1],[.04,.91]],top:[[0,.5],[.06,.34],[.24,.18],[.55,.025],[.68,0],[.85,.05],[1,.18],[1,.82],[.85,.95],[.68,1],[.55,.975],[.24,.82],[.06,.66]]},
+  wedge: {name:"Wedge",side:[[0,.75],[.09,.62],[.83,0],[1,.02],[1,.92],[.92,1],[.08,1],[0,.92]],top:[[0,.3],[.7,0],[1,0],[1,1],[.7,1],[0,.7]]},
+  block: {name:"Block",side:[[0,0],[1,0],[1,1],[0,1]],top:[[0,0],[1,0],[1,1],[0,1]]}
+};
+presets.stream.side=[[0,.78],[.025,.71],[.07,.67],[.15,.63],[.29,.57],[.43,.45],[.54,.26],[.65,.075],[.74,0],[.86,.015],[1,.06],[1,1],[.12,1],[.045,.97],[0,.88]];
+presets.stream.top=[[0,.38],[.045,.23],[.12,.045],[.16,.015],[.27,.09],[.46,.15],[.61,.10],[.74,.025],[.81,0],[.94,.015],[1,.055],[1,.945],[.94,.985],[.81,1],[.74,.975],[.61,.90],[.46,.85],[.27,.91],[.16,.985],[.12,.955],[.045,.77],[0,.62]];
+const defaults = {shape:"stream",length:270,width:42,height:58,density:160,hardware:35,measured:0,diameter:34,tire:3.5,rearDia:36,rearTire:16,exposure:70,section:.84,manualCd:0,air:1.225,wind:15,roll:.025,thrust:4,burn:.40,track:20,side:null,top:null,clearance:6,frontAxle:38,base:193,axleDia:3,axleLen:65,bearing:4,spacer:8,depth:51,bore:20,center:33,eyeDia:4,eyeGap:180,wall:0};
+const ruleDefaults = {minLength:200,maxLength:305,minWidth:35,maxWidth:42,minHeight:46,maxHeight:70,maxDrag:.7,cap:false};
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const N=96;
+function ring(d,view){return d[view]?.points??presets[d.shape][view];}
+const edgeIndex=new WeakMap();
+function boundsAt(p,x){
+  if(x<0||x>=1)return [0,0];
+  if(!edgeIndex.has(p)){
+    const bins=Array.from({length:128},()=>[]);
+    for(let i=0,j=p.length-1;i<p.length;j=i++){
+      const a=p[j],b=p[i],first=clamp(Math.floor(Math.min(a[0],b[0])*128),0,127),last=clamp(Math.floor(Math.max(a[0],b[0])*128),0,127);
+      for(let n=first;n<=last;n++)bins[n].push([a,b]);
+    }
+    edgeIndex.set(p,bins);
+  }
+  let lo=Infinity,hi=-Infinity;
+  for(const [a,b] of edgeIndex.get(p)[Math.min(127,Math.floor(x*128))]){
+    if((a[0]<=x&&x<b[0])||(b[0]<=x&&x<a[0])){
+      const y=a[1]+(x-a[0])*(b[1]-a[1])/(b[0]-a[0]);
+      lo=Math.min(lo,y);hi=Math.max(hi,y);
+    }
+  }
+  return hi>lo?[lo,hi]:[0,0];
+}
+function slice(p,x){const [lo,hi]=boundsAt(p,x);return hi-lo;}
+function crossSections(d){
+  const side=ring(d,"side"),top=ring(d,"top");
+  return Array.from({length:N},(_,i)=>{const x=(i+.5)/N;return slice(side,x)*slice(top,x);});
+}
+function aero(d,stations=crossSections(d)){
+  const envelope=d.width*d.height*d.section,peak=Math.max(...stations);
+  const area=envelope*peak/1e6;
+  const volume=envelope*d.length*stations.reduce((a,b)=>a+b,0)/N/1e9;
+  const cavity=Math.PI*(d.bore/2000)**2*d.depth/1000;
+  const wood=Math.max(0,volume-cavity);
+  const bodyMass=wood*d.density*1000;
+  const mass=d.measured||bodyMass+d.hardware;
+  const front=stations[2]/peak,back=stations[N-3]/peak,slender=Math.sqrt(d.width*d.height)/d.length;
+  const cd=d.manualCd||clamp(.16+.61*front+.31*back+.55*slender,.12,1.4);
+  const wheels=2*Math.max(d.diameter*d.tire,d.rearDia*d.rearTire)*(d.exposure/100)/1e6;
+  const cdA=area*cd+wheels; // wheel Cd assumed 1.0
+  const q=.5*d.air*d.wind**2,drag=q*cdA;
+  const rolling=d.roll*(mass/1000)*9.80665,launch=Math.max(0,(d.thrust-rolling)/(mass/1000));
+  return {area,volume,wood,cavity,bodyMass,mass,front,back,slender,cd,wheels,cdA,q,drag,rolling,launch,k:.5*d.air*cdA};
+}
+function race(d,a,record=true){
+  const m=a.mass/1000,step=.004,trace=[];
+  let t=0,x=0,v=0,peak=0;
+  if(record)trace.push([0,0,0]);
+  for(let i=0;i<15000;i++){
+    const powered=t<d.burn-1e-9,F=(powered?d.thrust:0)-a.rolling;
+    if(v===0&&F<=0)break;
+    const dt=powered?Math.min(step,d.burn-t):step;
+    const acc=(F-a.k*v*v)/m;
+    const mid=Math.max(0,v+.5*dt*acc);
+    const rate=(F-a.k*mid*mid)/m;
+    const h=rate<0?Math.min(dt,-v/rate):dt;
+    const nextV=Math.max(0,v+h*rate);
+    const dx=h*(v+nextV)/2;
+    if(x+dx>=d.track){
+      const remain=d.track-x;
+      const finishV=Math.sqrt(Math.max(0,v*v+2*rate*remain));
+      t+=2*remain/(v+finishV); peak=Math.max(peak,finishV);
+      if(record)trace.push([t,d.track,finishV]);
+      return {time:t,elapsed:t,peak,end:finishV,distance:d.track,trace};
+    }
+    v=nextV;x+=dx;t+=h;peak=Math.max(peak,v);
+    if(record&&(i%5===0||!v||Math.abs(t-d.burn)<1e-8))trace.push([t,x,v]);
+    if(!powered&&v<1e-7)break;
+  }
+  if(record)trace.push([t,x,v]);
+  return {time:null,elapsed:t,peak,end:v,distance:x,trace};
+}
+function geometryChecks(d){
+  const side=ring(d,"side"),top=ring(d,"top"),front=d.frontAxle/d.length,back=(d.frontAxle+d.base)/d.length;
+  const xRear=1-1e-7;
+  return {frontWidth:slice(top,front)*d.width,backWidth:slice(top,back)*d.width,rearHeight:d.clearance+(1-boundsAt(side,xRear)[0])*d.height};
+}
+function checks(d,a,r){
+  const g=geometryChecks(d),side=ring(d,"side"),top=ring(d,"top");
+  const rows=[["Body length",d.length,200,305],["Rear height with wheels",g.rearHeight,56,75],["Mass with wheels",a.mass,45,170,"g"],["Width at front axle",g.frontWidth,35,42],["Width at rear axle",g.backWidth,35,42],["Wheelbase",d.base,105,270],["Front wheel diameter",d.diameter,32,37],["Front wheel width",d.tire,2,5],["Rear wheel diameter",d.rearDia,30,40],["Rear wheel width",d.rearTire,15,18],["Axle diameter",d.axleDia,3,3],["Axle length",d.axleLen,42,70],["Axle bearing diameter",d.bearing,3.5,4.5],["Spacer bearing diameter",d.spacer,7,9],["Chamber depth",d.depth,50,52],["Chamber diameter",d.bore,19,20],["Chamber center above body bottom",d.center,31,35],["Screw eye inside diameter",d.eyeDia,3,5],["Screw eye center spacing",d.eyeGap,155,270],["Stock width available",d.width,0,42],["Stock height available",d.height,0,70],["Eye spacing fits body length",d.eyeGap,0,d.length]];
+  // Necessary clearance at the four extremes of the bore, in each orthographic view.
+  // Vertices are added to the sample stations to catch narrow necks and notches.
+  const xMin=Math.max(1e-7,1-d.depth/d.length), end=1-1e-7;
+  const stations=[xMin,end,...side.concat(top).map(p=>p[0]).filter(x=>x>xMin&&x<end)];
+  let envelope=Infinity;
+  for(const x of stations) for(const shift of [-1e-7,1e-7]){
+    const station=clamp(x+shift,xMin,end);
+    const [t,b]=boundsAt(side,station),[l,h]=boundsAt(top,station);
+    envelope=Math.min(envelope,(1-t)*d.height-d.center,d.center-(1-b)*d.height,(.5-l)*d.width,(h-.5)*d.width);
+  }
+  rows.push(["Housing wall · 2D upper bound",envelope-d.bore/2,3,Infinity]);
+  for(const [label,x,diam] of [["Front",d.frontAxle,d.diameter],["Rear",d.frontAxle+d.base,d.rearDia]]){
+    const [hi,lo]=boundsAt(side,x/d.length),z=diam/2-d.clearance;
+    rows.push([label+" axle fits side profile",Math.min(z-(1-lo)*d.height,(1-hi)*d.height-z)-d.axleDia/2,0,Infinity]);
+  }
+  if(d.wall>0)rows.push(["Measured housing wall",d.wall,3,Infinity]);
+  if(r.cap)rows.push(["Class drag cap at test speed",a.drag,0,r.maxDrag,"N"]);
+  return rows.map(([name,value,min,max,unit="mm"])=>({name,value,min,max,unit,pass:value>=min-1e-8&&value<=max+1e-8}));
+}
+function optimize(d,r,locks,goal){
+  const stations=crossSections(d);
+  function values(key){
+    if(locks[key])return [d[key]];
+    const suffix=key[0].toUpperCase()+key.slice(1),low=r['min'+suffix],high=r['max'+suffix];
+    const vals=Array.from({length:6},(_,i)=>Math.round((low+(high-low)*i/5)*10)/10);
+    return [...new Set([d[key],...vals])];
+  }
+  let best=null,total=0,valid=0;
+  for(const length of values("length"))for(const width of values("width"))for(const height of values("height")){
+    const candidate={...d,length,width,height};
+    if(d.measured){const change=aero({...candidate,measured:0},stations).bodyMass-aero({...d,measured:0},stations).bodyMass;candidate.measured=Math.max(.1,d.measured+change);}
+    if(length!==d.length||height!==d.height||width!==d.width)candidate.wall=0;
+    const a=aero(candidate,stations);total++;
+    if(checks(candidate,a,r).some(row=>!row.pass))continue;
+    const run=race(candidate,a,false);
+    if(!run.time)continue;
+    valid++;
+    const score=goal==="drag"?a.drag:run.time;
+    const tie=goal==="drag"?run.time:a.drag;
+    if(!best||score<best.score-1e-9||(Math.abs(score-best.score)<=1e-9&&tie<best.tie-1e-9))best={candidate,a,run,score,tie};
+  }
+  return {best,total,valid};
+}
+
+const svgNS="http://www.w3.org/2000/svg";
+const svgNode=tag=>document.createElementNS(svgNS,tag);
+function dimensions(p){
+  let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity,area=0;
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+    const [x,y]=p[i];if(!Number.isFinite(x+y))throw Error("This outline has invalid coordinates.");
+    left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+    area+=p[j][0]*y-x*p[j][1];
+  }
+  return {left,top,w:right-left,h:bottom-top,area:Math.abs(area)/2};
+}
+function rotateOutline(p,turn,mirror,invert){
+  return p.map(([x,y])=>{for(let i=0;i<turn;i++)[x,y]=[-y,x];return [mirror?-x:x,invert?-y:y];});
+}
+function normalizeRing(p){
+  const b=dimensions(p);
+  if(b.area<=.00001||b.h<.001||b.w<.001)throw Error("Select a closed body outline with a measurable area.");
+  return p.map(([x,y])=>[(x-b.left)/b.w,(y-b.top)/b.h]);
+}
+const numPattern=/[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g;
+function splitSvgPath(value){
+  const tokens=value.match(/[AaCcHhLlMmQqSsTtVvZz]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g)||[];
+  if(value.replace(/[AaCcHhLlMmQqSsTtVvZz]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?|[\s,]+/g,""))throw Error("The SVG path contains an unreadable command.");
+  let i=0,x=0,y=0,start,cmd="",prev="",control=null,points=[],count=0;
+  const out=[],curve=svgNode("path");
+  function closePath(){if(points.length>2)out.push(points);points=[];}
+  function endOpen(){if(points.length>2&&Math.hypot(points[0][0]-x,points[0][1]-y)<1e-5)closePath();points=[];}
+  while(i<tokens.length){
+    if(/[a-z]/i.test(tokens[i][0]))cmd=tokens[i++];
+    const type=cmd.toUpperCase(),rel=cmd!==type;
+    if(type==="Z"){if(start){[x,y]=start;closePath();}cmd="";prev=type;continue;}
+    const n=({M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,A:7})[type];
+    if(!n||i+n>tokens.length)throw Error("Incomplete SVG path. Export a closed outline.");
+    const args=tokens.slice(i,i+n).map(Number);i+=n;
+    if(!args.every(Number.isFinite))throw Error("Missing SVG path coordinates.");
+    const pair=j=>[args[j]+(rel?x:0),args[j+1]+(rel?y:0)];
+    let end,command=null;
+    if(type==="M"){endOpen();end=pair(0);points=[end];start=end;cmd=rel?"l":"L";}
+    else if(type==="H")end=[args[0]+(rel?x:0),y];
+    else if(type==="V")end=[x,args[0]+(rel?y:0)];
+    else end=pair(n-2);
+    if(["C","S","Q","T"].includes(type)){
+      const cubic=type==="C"||type==="S",smooth=type==="S"||type==="T";
+      const reflected=control&&(cubic?["C","S"]:["Q","T"]).includes(prev)?[2*x-control[0],2*y-control[1]]:[x,y];
+      const first=smooth?reflected:pair(0),last=cubic?pair(n-4):first;
+      control=last;command=(cubic?"C"+first+" "+last:"Q"+first)+" "+end;
+    }else if(type==="A")command="A"+args.slice(0,5).join(" ")+" "+end;
+    if(command){
+      curve.setAttribute("d","M"+x+","+y+" "+command);
+      const len=curve.getTotalLength();
+      const steps=clamp(Math.ceil(len/1.2),12,240);
+      for(let j=1;j<steps;j++){const p=curve.getPointAtLength(len*j/steps);points.push([p.x,p.y]);}
+    }
+    if(type!=="M")points.push(end);
+    [x,y]=end;prev=type;
+    if(++count>60000||points.length>18000)throw Error("Simplify this path before importing it.");
+  }
+  endOpen();return out;
+}
+function readSVG(source){
+  if(/<!ENTITY/i.test(source))throw Error("Export an SVG containing plain vector paths.");
+  const root=new DOMParser().parseFromString(source,"image/svg+xml").documentElement;
+  if(root.localName!=="svg"||root.getElementsByTagName("parsererror").length)throw Error("This file has invalid SVG markup.");
+  if(/NaN/i.test(root.getAttribute("viewBox")||""))throw Error("The Tinkercad slice is empty. Place the workplane through the body and export the selection again.");
+  const vb=(root.getAttribute("viewBox")||"").trim().split(/[ ,]+/).map(Number);
+  const hasVB=vb.length===4&&vb.every(Number.isFinite)&&vb[2]>0&&vb[3]>0;
+  function mm(s){
+    const m=/^\s*([\d.eE+-]+)\s*(mm|cm|in|px|pt|pc|)?\s*$/i.exec(s||"");
+    if(!m)return 0;
+    return Number(m[1])*({mm:1,cm:10,in:25.4,px:25.4/96,pt:25.4/72,pc:25.4/6,"":25.4/96})[(m[2]||"").toLowerCase()];
+  }
+  const w=mm(root.getAttribute("width")),h=mm(root.getAttribute("height"));
+  let sx=hasVB&&w?w/vb[2]:0,sy=hasVB&&h?h/vb[3]:0;
+  sx=sx||sy||25.4/96;sy=sy||sx;
+  const aspect=root.getAttribute("preserveAspectRatio")||"";
+  if(!aspect.includes("none"))sx=sy=(aspect.includes("slice")?Math.max:Math.min)(sx,sy);
+  const result=[],temp=svgNode("g"),identity=new DOMMatrix(),units=hasVB&&(w||h)?"SVG page scale":"SVG user units at 96 px/in";
+  function visit(el,matrix,depth=0){
+    const tag=el.localName;
+    if(depth>48)throw Error("The SVG groups are nested too deeply.");
+    if(["defs","metadata","style","title","desc","clipPath","mask","script","foreignObject"].includes(tag)||el.getAttribute("display")==="none"||/display\s*:\s*none/i.test(el.getAttribute("style")||""))return;
+    if(el.hasAttribute("transform")){
+      temp.setAttribute("transform",el.getAttribute("transform"));
+      const transform=temp.transform.baseVal.consolidate();
+      if(transform)matrix=matrix.multiply(transform.matrix);
+    }
+    if(tag==="g"||tag==="svg"){for(const child of el.children)visit(child,matrix,depth+1);return;}
+    const num=(key,def=0)=>{const t=el.getAttribute(key);if(t===null)return def;const n=Number(t);if(!Number.isFinite(n))throw Error("Use plain drawing coordinates on SVG shapes or convert shapes to paths.");return n;};
+    let loops=[];
+    if(tag==="path")loops=splitSvgPath(el.getAttribute("d")||"");
+    if(tag==="polygon"||tag==="polyline"){
+      const ns=(el.getAttribute("points")||"").match(numPattern)?.map(Number)||[];
+      const p=[];for(let j=0;j+1<ns.length;j+=2)p.push([ns[j],ns[j+1]]);
+      if(p.length>=3&&(tag==="polygon"||Math.hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1])<1e-5))loops=[p];
+    }
+    if(tag==="rect"){
+      const x=num("x"),y=num("y"),w=num("width"),h=num("height"),rx=Math.min(w/2,num("rx",num("ry"))),ry=Math.min(h/2,num("ry",rx));
+      loops=rx&&ry?splitSvgPath("M"+(x+rx)+" "+y+"h"+(w-2*rx)+"a"+[rx,ry,0,0,1,rx,ry].join(" ")+"v"+(h-2*ry)+"a"+[rx,ry,0,0,1,-rx,ry].join(" ")+"h"+(2*rx-w)+"a"+[rx,ry,0,0,1,-rx,-ry].join(" ")+"v"+(2*ry-h)+"a"+[rx,ry,0,0,1,rx,-ry].join(" ")+"z"):[[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]];
+    }
+    if(tag==="circle"||tag==="ellipse"){
+      loops=[Array.from({length:96},(_,i)=>{const a=i*Math.PI/48;return [num("cx")+Math.cos(a)*num("rx",num("r")),num("cy")+Math.sin(a)*num("ry",num("r"))];})];
+    }
+    if(tag==="use"){
+      const href=el.getAttribute("href")||el.getAttributeNS("http://www.w3.org/1999/xlink","href");
+      if(href?.startsWith("#")){const ref=root.ownerDocument.getElementById(href.slice(1));if(ref)visit(ref,matrix.translate(num("x"),num("y")),depth+1);}
+    }
+    for(const p of loops){if(result.length>=150||p.length>18000)throw Error("Simplify this SVG or export just the body.");result.push(p.map(([x,y])=>[(matrix.a*x+matrix.c*y+matrix.e)*sx,(matrix.b*x+matrix.d*y+matrix.f)*sy]));}
+  }
+  visit(root,identity);
+  return {units,loops:result};
+}
+function readDrawing(file,text,units){
+  let result;
+  if(/\.dxf$/i.test(file)){
+    const d=readSketchDXF(text,{unitOverride:units||undefined,ignoreAnnotations:true});
+    result={units:"DXF "+d.sourceUnits,loops:d.profiles.map(p=>p.points.map(q=>[q.x,-q.y]))};
+  }else if(/\.svg$/i.test(file))result=readSVG(text);
+  else throw Error("Choose a 2D sketch DXF or a workplane SVG.");
+  result.loops=result.loops.filter(p=>dimensions(p).area>.00001).sort((a,b)=>dimensions(b).area-dimensions(a).area);
+  if(!result.loops.length)throw Error("No closed outline found. Close the body outline in CAD. In Tinkercad, place the workplane through the body.");
+  return result;
+}
+
+const fmt=(x,n=2)=>Number.isFinite(x)?x.toFixed(n):"—";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const pointString=p=>p.map(q=>q.map(v=>Number(v.toFixed(2))).join(",")).join(" ");
+function inside(x,y,poly){
+  let found=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])found=!found;
+  }
+  return found;
+}
+function tunnelGeometry(d,view){
+  const side=view==="side",h=side?d.height:d.width;
+  const scale=Math.min(490/d.length,145/Math.max(h,side?d.rearDia:d.axleLen)),left=400-d.length*scale/2,top=158-h*scale/2;
+  const pts=ring(d,view).map(([x,y])=>[left+x*d.length*scale,top+y*h*scale]);
+  const wheels=[];
+  for(const [axle,diam,tire] of [[d.frontAxle,d.diameter,d.tire],[d.frontAxle+d.base,d.rearDia,d.rearTire]]){
+    const cx=left+axle*scale,r=diam*scale/2,cy=top+(d.height+d.clearance-diam/2)*scale;
+    if(side)wheels.push({cx,cy,r});
+    else for(const sign of [-1,1])wheels.push({x:cx-r,y:158+(sign===1?d.axleLen/2-tire:-d.axleLen/2)*scale,w:2*r,h:tire*scale});
+  }
+  return {pts,wheels,scale,left,top,h,side};
+}
+function flowField(g){
+  // Stream function on a square grid. A constant value on the car imposes no penetration.
+  const nx=161,ny=65,step=5,n=nx*ny,u=new Float64Array(n),solid=new Uint8Array(n);
+  const bounds=dimensions(g.pts),bodyPsi=(bounds.top+bounds.h*.56)/step;
+  const rows=Array.from({length:ny},(_,j)=>{
+    const cuts=[],y=j*step;
+    for(let i=0,k=g.pts.length-1;i<g.pts.length;k=i++){
+      const a=g.pts[k],b=g.pts[i];if((a[1]>y)!==(b[1]>y))cuts.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]));
+    }return cuts.sort((a,b)=>a-b);
+  });
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const idx=i+j*nx,x=i*step,y=j*step,cuts=rows[j];
+    let inBody=false;for(let t=0;t+1<cuts.length;t+=2)if(x>=cuts[t]&&x<=cuts[t+1]){inBody=true;break;}
+    const wheel=g.wheels.some(w=>w.r?(x-w.cx)**2+(y-w.cy)**2<=w.r*w.r:x>=w.x&&x<=w.x+w.w&&y>=w.y&&y<=w.y+w.h);
+    solid[idx]=inBody||wheel;u[idx]=solid[idx]?bodyPsi:j;
+  }
+  for(let it=0;it<235;it++){
+    let delta=0;for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){
+      const k=j*nx+i;if(solid[k])continue;
+      const change=1.87*((u[k-1]+u[k+1]+u[k-nx]+u[k+nx])*.25-u[k]);u[k]+=change;delta=Math.max(delta,Math.abs(change));
+    }if(delta<.001)break;
+  }
+  const paths=["","",""];
+  for(let k=0;k<n-nx-1;k++){
+    const i=k%nx,j=(k/nx)|0;if(i>=nx-1||solid[k]||solid[k+1]||solid[k+nx]||solid[k+nx+1])continue;
+    const vals=[u[k],u[k+1],u[k+nx+1],u[k+nx]],xy=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]];
+    const min=Math.min(...vals),max=Math.max(...vals);
+    const speed=Math.hypot((vals[2]+vals[3]-vals[0]-vals[1])/2,(vals[1]+vals[2]-vals[0]-vals[3])/2);
+    const band=speed<.88?0:speed>1.12?2:1;
+    for(let v=Math.ceil((min-.4)/3)*3+.4;v<=max;v+=3){
+      const p=[];for(let a=0;a<4;a++){const b=(a+1)%4;if((vals[a]<v)===(vals[b]<v))continue;const f=(v-vals[a])/(vals[b]-vals[a]);p.push([(xy[a][0]+f*(xy[b][0]-xy[a][0]))*step,(xy[a][1]+f*(xy[b][1]-xy[a][1]))*step]);}
+      for(let t=0;t+1<p.length;t+=2)paths[band]+="M"+pointString([p[t],p[t+1]])+" ";
+    }
+  }
+  return paths;
+}
+const gridDefs='<defs><pattern id="minor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#304047" stroke-width=".6"/></pattern><pattern id="major" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#minor)"/><path d="M100 0H0V100" fill="none" stroke="#43535b" stroke-width=".8"/></pattern><linearGradient id="paint" x2=".3" y2="1"><stop stop-color="#ffd276"/><stop offset=".5" stop-color="#fda44f"/><stop offset="1" stop-color="#dc6636"/></linearGradient></defs>';
+function compareDrawing(d){
+  const shapes=[defaults,d],scale=Math.min(325/Math.max(305,...shapes.map(s=>Math.max(s.length,s.frontAxle+s.base+s.rearDia/2))),49/Math.max(75,...shapes.map(s=>s.height+s.clearance)),56/Math.max(70,...shapes.map(s=>Math.max(s.width,s.axleLen))));
+  const x0=41,road=76,mid=125;
+  function shapesFor(s,ghost){
+    const X=x=>x0+x*scale,side=ring(s,"side").map(([x,y])=>[X(x*s.length),road-(s.clearance+(1-y)*s.height)*scale]);
+    const top=ring(s,"top").map(([x,y])=>[X(x*s.length),mid+(y-.5)*s.width*scale]);
+    let wheels="";
+    for(const [ax,diam,w] of [[s.frontAxle,s.diameter,s.tire],[s.frontAxle+s.base,s.rearDia,s.rearTire]]){
+      const rad=diam*scale/2,xc=X(ax);
+      wheels+='<circle cx="'+xc+'" cy="'+(road-rad)+'" r="'+rad+'"/>';
+      for(const k of [-1,1])wheels+='<rect x="'+(xc-rad)+'" y="'+(mid+(k<0?-s.axleLen/2:s.axleLen/2-w)*scale)+'" width="'+rad*2+'" height="'+w*scale+'"/>';
+    }
+    return '<g '+(ghost?'fill="none" stroke="#93603b" stroke-dasharray="4 3" stroke-width="1.4"':'fill="#a5d2bc" stroke="#176653" stroke-width="2"')+'><polygon points="'+pointString(side)+'"/><polygon points="'+pointString(top)+'"/>'+wheels+'</g>';
+  }
+  return '<path d="M5 76H374 M5 125H374" stroke="#becec3" stroke-dasharray="2 3"/>'+shapesFor(d,false)+shapesFor(defaults,true)+'<g fill="#365e56" font-size="11" font-family="monospace"><text x="4" y="18">SIDE</text><text x="4" y="100">TOP</text><text x="374" y="18" text-anchor="end">L '+fmt(d.length,1)+' · H '+fmt(d.height,1)+' mm</text><text x="374" y="164" text-anchor="end">W '+fmt(d.width,1)+' · wheelbase '+fmt(d.base,1)+' mm</text></g>';
+}
+let flowCache={};
+function drawTunnel(d,view){
+  const g=tunnelGeometry(d,view);
+  const key=[ring(d,view),d.length,d.width,d.height,d.clearance,d.frontAxle,d.base,d.diameter,d.tire,d.rearDia,d.rearTire,d.axleLen,view];
+  if(!flowCache.key||!key.every((v,i)=>v===flowCache.key[i]))flowCache={key,paths:flowField(g)};
+  const flow=d.wind===0?"":flowCache.paths.map((path,i)=>'<path d="'+path+'" stroke="'+["#6489b3","#5cb9bd","#b7efc9"][i]+'" stroke-width="1.55" fill="none"/>').join("");
+  const p=pointString(g.pts);
+  const wheels=g.wheels.map(w=>{
+    if(!w.r)return '<rect x="'+w.x+'" y="'+w.y+'" width="'+w.w+'" height="'+w.h+'" rx="3" fill="#26333b" stroke="#a1acaf" stroke-width="1.5"/>';
+    const spokes=Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return '<path d="M'+pointString([[w.cx+w.r*.26*Math.cos(a),w.cy+w.r*.26*Math.sin(a)],[w.cx+w.r*.58*Math.cos(a),w.cy+w.r*.58*Math.sin(a)]])+'" stroke="#93a6a6" stroke-width="2.5"/>';}).join("");
+    return '<g><circle cx="'+w.cx+'" cy="'+w.cy+'" r="'+w.r+'" fill="#19262d" stroke="#91a0a2" stroke-width="2"/><circle cx="'+w.cx+'" cy="'+w.cy+'" r="'+w.r*.65+'" fill="#34454b" stroke="#6a838b"/>'+spokes+'<circle cx="'+w.cx+'" cy="'+w.cy+'" r="'+w.r*.21+'" fill="#e6c28b" stroke="#0b242a"/></g>';
+  }).join("");
+  const size=d.length*g.scale,y=291;
+  return gridDefs+'<rect width="800" height="320" fill="#17262e"/><rect width="800" height="320" fill="url(#major)"/>'+flow+'<polygon points="'+p+'" fill="url(#paint)" stroke="#ffcf89" stroke-width="2.5"/>'+wheels+'<g stroke="#91a2aa" stroke-width="1"><path d="M'+g.left+' '+y+'h'+size+'m0 -5v10m-'+size+' -10v10"/></g><rect x="353" y="280" width="94" height="21" rx="3" fill="#17262e"/><text x="400" y="295" text-anchor="middle" fill="#e2e9e6" font-size="13" font-family="monospace">'+fmt(d.length,1)+' mm</text>';
+}
+function chart(run,baseline,track){
+  const series=[run,baseline].filter(Boolean);const xmax=Math.max(1,...series.map(r=>r.elapsed)), ymax=Math.max(2,Math.ceil(Math.max(...series.map(r=>r.peak))/5)*5);
+  const sx=t=>47+t/xmax*520,sy=v=>148-v/ymax*122;
+  let out='<g fill="#506264" font-size="11" font-family="system-ui">';
+  for(let i=0;i<=4;i++){const y=sy(ymax*i/4),x=sx(xmax*i/4);out+='<path d="M47 '+y+'H567 M'+x+' 26V148" stroke="#d9e2dd" fill="none"/><text x="39" y="'+(y+4)+'" text-anchor="end">'+fmt(ymax*i/4,1)+'</text><text x="'+x+'" y="165" text-anchor="middle">'+fmt(xmax*i/4,2)+'</text>';}
+  out+='<text x="12" y="15">Speed (m/s)</text><text x="309" y="186" text-anchor="middle">Time (s)</text></g>';
+  for(const [r,color,dash] of [[baseline,"#a96030",' stroke-dasharray="5 4"'],[run,"#16756d",""]])if(r)out+='<polyline fill="none" stroke="'+color+'" stroke-width="3"'+dash+' points="'+pointString(r.trace.map(([t,,v])=>[sx(t),sy(v)]))+'"/>';
+  return out;
+}
+
+const $=id=>document.getElementById(id);
+const fields={
+ dimensions:[["length","Body length","mm",20,600,1],["width","Maximum body width","mm",5,150,.5],["height","Maximum body height","mm",5,150,.5]],
+ wheels:[["diameter","Front wheel diameter","mm",5,100,.5],["tire","Front wheel width","mm",1,40,.1],["rearDia","Rear wheel diameter","mm",5,100,.5],["rearTire","Rear wheel width","mm",1,45,.1],["frontAxle","Nose to front axle","mm",1,250,1],["base","Wheelbase","mm",10,480,1],["clearance","Road to body bottom","mm",0,40,.5],["exposure","Wheel frontal area exposed","%",0,100,1]],
+ model:[["density","Wood density","kg/m³",50,1000,1],["hardware","All nonwood mass as raced","g",0,300,.1],["measured","Measured assembled mass","g",0,500,.1,"Use 0 to estimate from wood and hardware."],["section","Cross-section fill factor","",.25,1,.01,"Rectangle = 1. Ellipse ≈ 0.785."],["manualCd","Measured body drag coefficient","",0,2,.01,"Use 0 for the classroom shape estimate."],["air","Air density","kg/m³",.6,1.6,.001],["roll","Rolling resistance coefficient","",.002,.2,.001],["thrust","Mean force during launch","N",.05,20,.05,"An assumed track input. Calibrate from measured class data."],["burn","Launch force duration","s",.02,1.5,.01]],
+ hardware:[["axleDia","Axle diameter","mm",1,10,.1],["axleLen","Axle length","mm",20,120,.5],["bearing","Axle bearing diameter","mm",1,12,.1],["spacer","Spacer bearing diameter","mm",1,15,.1],["depth","Chamber depth","mm",10,90,.1],["bore","Chamber diameter","mm",5,35,.1],["center","Chamber center above bottom","mm",10,55,.1],["wall","Smallest measured housing wall","mm",0,25,.1,"Use 0 until checked on the physical car."],["eyeDia","Screw eye inside diameter","mm",1,12,.1],["eyeGap","Screw eye center spacing","mm",20,350,1]]
+};
+const limits=new Map(Object.values(fields).flat().map(f=>[f[0],[f[3],f[4]]]));limits.set("wind",[0,35]);
+let d={...defaults},rules={...ruleDefaults},baseline=null,view="side",winner=null,current=null,scheduled=0,statusTimer;
+const key="cvs-metric500-dragster-v1";
+let resumeState=null;
+function validProfile(p){
+ if(!p||typeof p.name!=="string"||!Array.isArray(p.points)||p.points.length<3||p.points.length>18000||!p.points.every(v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isFinite(n)&&n>=0&&n<=1))||dimensions(p.points).area<1e-8)throw Error("Invalid saved body outline.");
+ return {name:p.name.slice(0,150),points:p.points};
+}
+function validated(input){
+ if(!input||!Object.hasOwn(presets,input.shape))throw Error("Choose a saved CVS dragster design.");
+ const out={...defaults,shape:input.shape};
+ for(const [name,[lo,hi]] of limits){const n=input[name]??defaults[name];if(!Number.isFinite(n)||n<lo||n>hi)throw Error("Out-of-range setting for "+name+".");out[name]=n;}
+ for(const v of ["side","top"])if(input[v])out[v]=validProfile(input[v]);return out;
+}
+function unpack(obj){
+ if(obj?.app!=="cvs-metric500"||obj.version!==1)throw Error("Open a design saved by this dragster lab.");
+ const design=validated(obj.design),pinned=obj.baseline?validated(obj.baseline):null;
+ const cap=obj.rules?.maxDrag??.7;if(!Number.isFinite(cap)||cap<.001||cap>20)throw Error("Invalid drag limit.");
+ return {design,pinned,r:{...ruleDefaults,maxDrag:cap,cap:obj.rules?.cap===true}};
+}
+function snapshot(){return {app:"cvs-metric500",version:1,design:d,baseline,rules:{maxDrag:rules.maxDrag,cap:rules.cap}};}
+function keep(){try{const content=JSON.stringify(snapshot());sessionStorage.setItem(key,content);localStorage.setItem(key,content);}catch{}}
+function message(s){$("status").textContent=s;clearTimeout(statusTimer);statusTimer=setTimeout(()=>$("status").textContent="",4300);}
+try{
+ const currentTab=sessionStorage.getItem(key),previous=sessionStorage.getItem(key+"-resume")||localStorage.getItem(key);
+ if(currentTab){const u=unpack(JSON.parse(currentTab));d=u.design;baseline=u.pinned;rules=u.r;}
+ if(previous&&(!currentTab||sessionStorage.getItem(key+"-resume"))){resumeState=unpack(JSON.parse(previous));sessionStorage.setItem(key+"-resume",previous);}
+}catch{}
+function isSample(){return Object.keys(defaults).every(k=>k==="wind"||d[k]===defaults[k]);}
+function rememberPrevious(){
+ resumeState=unpack(snapshot());
+ try{sessionStorage.setItem(key+"-resume",JSON.stringify(snapshot()));}catch{}
+}
+function boundText(x){return Number.isInteger(x)?x:parseFloat(x.toFixed(3));}
+function createInputs(){
+ for(const [group,rows] of Object.entries(fields)){
+  $(group).innerHTML=rows.map(([id,label,unit,min,max,step,hint])=>{
+   const title=label+(unit?" ("+unit+")":"");
+   const input='<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="any" required>';
+   if(group==="dimensions")return '<div class="dim"><label for="'+id+'">'+title+'</label>'+input+'<input type="range" id="'+id+'Slider" aria-label="'+label+'" min="'+min+'" max="'+max+'" step="'+step+'"></div>';
+   return '<label for="'+id+'">'+title+input+(hint?'<small>'+hint+'</small>':'')+'</label>';
+  }).join("");
+ }
+}
+function sync(){
+ for(const id of limits.keys()){if($(id))$(id).value=Number(d[id].toFixed(5));if($(id+"Slider"))$(id+"Slider").value=d[id];}
+ $("shape").value=d.shape;$("cap").checked=rules.cap;$("maxDrag").value=rules.maxDrag;
+}
+function dataCell(label,val,unit,cls="metric"){
+ return '<div class="'+cls+'"><small>'+label+'</small><strong>'+val+'</strong><em>'+unit+'</em></div>';
+}
+function invalidate(){winner=null;$("applyOpt").hidden=true;$("optResult").textContent="";}
+function changed(){invalidate();keep();if(!scheduled)scheduled=requestAnimationFrame(()=>{scheduled=0;render();});}
+function setValue(id,n,source){
+ if(d[id]===n)return;d[id]=n;
+ if(["length","width","height","center","depth","bore"].includes(id))d.wall=0;
+ if(id!=="wall"&&$("wall"))$("wall").value=d.wall;
+ if($(id+"Slider")&&source!==$(id+"Slider"))$(id+"Slider").value=n;
+ if(source!==$(id))$(id).value=n;changed();
+}
+const shortTime=r=>r.time==null?"DNF":fmt(r.time,3);
+function updateEquations(a,r){
+ const g=geometryChecks(d),q=fmt(a.q,2),entries=[
+ ["Body sections, wood volume and mass","The side and top outlines share one length. At the midpoint of each of 96 equal slices, use the outside height and width. Multiply by the chosen section fill. A single uploaded view uses the selected starter shape for the other view. The model treats each section as solid except for the rear chamber.",
+ 'Aᵢ = heightᵢ × widthᵢ × '+fmt(d.section,3)+'<br>Aref = max(Aᵢ) = '+fmt(a.area*1e6,1)+' mm²<br>Vbody ≈ Σ(Aᵢ × length / 96) = '+fmt(a.volume*1e6,2)+' cm³<br>Vchamber = π × (diameter / 2)² × depth = '+fmt(a.cavity*1e6,2)+' cm³<br>mwood = max(0, Vbody − Vchamber) × density = '+fmt(a.bodyMass,2)+' g<br>mest = '+fmt(a.bodyMass,2)+' + '+fmt(d.hardware,2)+' = '+fmt(a.bodyMass+d.hardware,2)+' g. Model uses '+fmt(a.mass,2)+' g ('+(d.measured?"mass override":"estimate")+').'],
+ ["Body shape and drag coefficient","The classroom coefficient is an uncalibrated estimate. N and T are the areas of slices 3 and 94 divided by the largest slice. S is the square root of width × height divided by length. A measured body coefficient overrides this estimate. The wheel coefficient is assumed to be 1.",
+ 'N = '+fmt(a.front,3)+' · T = '+fmt(a.back,3)+' · S = '+fmt(a.slender,3)+'<br>Cd estimate = clamp(0.16 + 0.61N + 0.31T + 0.55S, 0.12, 1.40)<br>Cd used = '+fmt(a.cd,3)+(d.manualCd?" (entered)":" (estimated)")],
+ ["Wind resistance and wheel exposure","The inlet airspeed sets the tunnel test point. The model approximates the front and rear wheel pairs as aligned in projection. Exposure represents the fraction of the larger wheel silhouette outside the body.",
+ 'Awheels = 2 × max(front diameter × width, rear diameter × width) × exposed fraction = '+fmt(a.wheels*1e6,1)+' mm²<br>CdA = Cd × Aref + 1 × Awheels = '+fmt(a.cdA,6)+' m²<br>q = ½ρU² = 0.5 × '+fmt(d.air,3)+' × '+fmt(d.wind,1)+'² = '+q+' Pa<br>Fdrag = q × CdA = '+q+' × '+fmt(a.cdA,6)+' = '+fmt(a.drag,4)+' N'],
+ ["Newton’s laws and race integration","First law · After the starting push ends, drag and rolling resistance slow the moving car. Second law · Net force changes its speed according to its mass. Third law · During a gas-driven launch, the gas and car exert equal and opposite forces on one another. The starting force is a rectangular pulse supplied as an input.",
+ 'Froll = Crr × m × g = '+fmt(d.roll,3)+' × '+fmt(a.mass/1000,4)+' × 9.80665 = '+fmt(a.rolling,4)+' N<br>Impulse = mean starting force × duration = '+fmt(d.thrust*d.burn,3)+' N·s<br>a = (Flaunch − ½ρv²CdA − Froll) / m<br>At rest, forward a = max(0, ('+fmt(d.thrust,2)+' − '+fmt(a.rolling,4)+') / '+fmt(a.mass/1000,4)+') = '+fmt(a.launch,2)+' m/s²<br>Each 0.004 s step estimates v at its midpoint, then v₂ = v₁ + amid Δt and Δx = (v₁ + v₂)Δt / 2. The final step ends at the finish or stop.<br>20 m time = '+shortTime(r)+(r.time?" s":"")+' · Peak = '+fmt(r.peak,2)+' m/s.'],
+ ["Tunnel streamlines and model limits","The drawing solves steady two-dimensional potential flow around the chosen silhouette and wheels on a 161 × 65 grid. It shows how air turns around a shape. Viscous wakes, turbulence and a measured three-dimensional drag coefficient require other tests. The race uses still air, constant mass, fixed wheel exposure and the same drag area throughout. Axle losses are represented by rolling resistance.",
+ '∇²ψ = 0 · streamlines follow constant ψ<br>Grid update: ψ ← ψ + 1.87 × (mean of four neighbors − ψ)<br>Local speed / inlet speed = |∇ψ|. Blue &lt; 0.88, teal 0.88–1.12, light green &gt; 1.12. At zero airspeed the streamlines disappear.'],
+ ["Rule measurements and optimizer","Axle widths come from the top outline at each axle station. The side outline gives the height at the rear face above the body bottom. The housing check takes the smallest projected clearance above, below, left or right throughout the chamber, then subtracts its radius. Its output is an upper bound on the smallest three-dimensional wall.",
+ 'Axle stations = '+fmt(d.frontAxle,1)+' and '+fmt(d.frontAxle+d.base,1)+' mm from nose<br>Front / rear widths = '+fmt(g.frontWidth,2)+' / '+fmt(g.backWidth,2)+' mm<br>Rear height = road clearance + rear face height = '+fmt(g.rearHeight,2)+' mm<br>Each unlocked dimension tests its current size plus six sizes across its search range. Length 200–305 mm, maximum width 35–42 mm, maximum height 46–70 mm. Feasible finishers are ranked by the selected goal. A measured baseline mass changes by the predicted difference in wood mass when resized.']
+ ];
+ const block=$("formulaList");const opened=new Set([...block.querySelectorAll("details[open]")].map(el=>el.dataset.n));
+ block.innerHTML=entries.map(([title,body,eq],i)=>'<details data-n="'+i+'" '+(opened.has(String(i))?"open":"")+'><summary>'+title+'</summary><p>'+body+'</p><div class="equation">'+eq+'</div></details>').join("")+'<p><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/">NASA Glenn · Drag equation</a></p>';
+}
+function splits(run){
+ const rows=[5,10,15,20].map(x=>{
+  const j=run.trace.findIndex(q=>q[1]>=x);if(j<1)return '<tr><td>'+x+' m</td><td colspan="2">Unreached</td></tr>';
+  const a=run.trace[j-1],b=run.trace[j],f=(x-a[1])/(b[1]-a[1]);
+  return '<tr><td>'+x+' m</td><td>'+fmt(a[0]+f*(b[0]-a[0]),3)+' s</td><td>'+fmt(a[2]+f*(b[2]-a[2]),2)+' m/s</td></tr>';
+ });return '<table><thead><tr><th>Distance</th><th>Elapsed time</th><th>Speed</th></tr></thead><tbody>'+rows.join("")+'</tbody></table><p>Splits interpolate between recorded samples. Follow the net-force calculation in the <a href="#math">engineering notebook</a>.</p>';
+}
+function render(){
+ const a=aero(d),r=race(d,a),rows=checks(d,a,rules),fails=rows.filter(q=>!q.pass);
+ current={a,r,rows};$("tunnelSvg").innerHTML=drawTunnel(d,view);$("windValue").textContent=fmt(d.wind,1)+" m/s";
+ const example=isSample(),speed=d.wind;
+ $("sampleName").textContent=example?"Sample loaded · Creek Valley Streamliner":"Creek Valley sample car";
+ $("sampleHint").textContent=example?(speed===30?"The inlet speed doubled. Drag is now "+fmt(a.drag,3)+" N, four times the drag at 15 m/s.":speed===15?"Predict the drag at twice the airspeed, then try it.":"Return to 15 m/s to try the sample experiment."):"Load the sample to test a car with both body views and a complete race setup.";
+ $("sampleAction").textContent=example?(speed===15?"Try 30 m/s":"Return to 15 m/s"):"Load sample car";
+ $("resume").hidden=!resumeState;
+ $("liveDrawing").innerHTML=compareDrawing(d);
+ const ref={...defaults,air:d.air,wind:d.wind,thrust:d.thrust,burn:d.burn,roll:d.roll},ra=aero(ref),rr=race(ref,ra,false);
+ const delta=(v,p)=>v>=0?"+"+fmt(v,p):fmt(v,p);
+ $("liveDelta").textContent="Change from starter at the same air and launch settings · "+delta(a.drag-ra.drag,3)+" N drag · "+(r.time&&rr.time?delta(r.time-rr.time,3)+" s race time":"finish-time difference unavailable")+".";
+ $("metrics").innerHTML=dataCell("Tunnel drag",fmt(a.drag,3),"N")+dataCell("Frontal body area",fmt(a.area*1e4,2),"cm²")+dataCell("Body Cd",fmt(a.cd,3),"");
+ const wheelShare=a.wheels/a.cdA*100;
+ $("tunnelTip").textContent=d.wind===0?"Still air gives zero tunnel drag. Raise the inlet speed to see the streamlines.":"At "+fmt(d.wind,1)+" m/s, exposed wheels account for about "+fmt(wheelShare,0)+"% of predicted drag. Double the airspeed to test how resistance changes.";
+ $("profileStatus").replaceChildren();for(const v of ["side","top"]){
+  const line=document.createElement("div");line.textContent=(v==="side"?"Side":"Top")+" · "+(d[v]?.name||presets[d.shape].name);
+  if(d[v]){const b=document.createElement("button");b.textContent="Remove";b.style.marginLeft="8px";b.setAttribute("aria-label","Remove imported "+v+" profile");b.onclick=()=>{d[v]=null;d.wall=0;sync();changed();};line.append(b);}
+  $("profileStatus").append(line);
+ }
+ $("raceMetrics").innerHTML=dataCell("Predicted time",shortTime(r),r.time?"s":"","")+dataCell("Peak speed",fmt(r.peak,1),"m/s","")+dataCell("Race mass",fmt(a.mass,1),"g","");
+ let b=null;if(baseline){const ba=aero(baseline);b=race(baseline,ba);
+  const oldDrag=.5*d.air*d.wind**2*ba.cdA;
+  $("comparison").textContent="Pinned run "+shortTime(b)+(b.time?" s":"")+" · "+fmt(ba.mass,1)+" g. "+(r.time&&b.time?"Current run is "+fmt(Math.abs(r.time-b.time),3)+" s "+(r.time<=b.time?"quicker":"slower")+". ":"")+"At the same tunnel conditions, pinned drag is "+fmt(oldDrag,3)+" N.";}
+ else $("comparison").textContent="Pin a design to compare another run against it.";
+ $("unpin").hidden=$("pinnedLegend").hidden=!baseline;$("plot").innerHTML=chart(r,b,d.track);$("splits").innerHTML=splits(r);
+ $("fitBadge").textContent=fails.length?fails.length+" outside limits":"Modeled checks pass";$("fitBadge").classList.toggle("fail",!!fails.length);
+ $("fitText").textContent=(fails.length?"Review "+fails.slice(0,3).map(z=>z.name.toLowerCase()).join(", ")+(fails.length>3?" and the other marked items":"")+". ":"")+"Physical inspection required. "+(d.wall?"Your entered minimum wall is "+fmt(d.wall,1)+" mm.":"The minimum wall around the entire chamber still needs a physical measurement.");
+ $("ruleRows").innerHTML=rows.map(z=>'<tr class="'+(z.pass?"":"fail")+'"><td>'+z.name+'</td><td>'+fmt(z.value,z.unit==="N"?3:2)+' '+z.unit+'</td><td>'+(z.max===Infinity?"≥ "+boundText(z.min):z.min===z.max?boundText(z.min):boundText(z.min)+"–"+boundText(z.max))+' '+z.unit+'</td><td>'+(z.pass?"Pass":"Outside")+'</td></tr>').join("");
+ updateEquations(a,r);
+}
+createInputs();sync();
+$("sampleAction").onclick=()=>{
+ if(isSample()){setValue("wind",d.wind===15?30:15,null);return;}
+ rememberPrevious();d={...defaults};baseline=null;rules={...ruleDefaults};view="side";
+ for(const t of document.querySelectorAll("[data-view]"))t.setAttribute("aria-pressed",t.dataset.view===view);
+ $("viewTitle").textContent="SIDE ELEVATION";sync();changed();message("Sample car loaded. Your previous design can be resumed.");
+};
+$("resume").onclick=()=>{if(!resumeState)return;const prev=resumeState;resumeState=null;try{sessionStorage.removeItem(key+"-resume");}catch{}d=prev.design;baseline=prev.pinned;rules=prev.r;sync();changed();message("Previous design restored.");};
+for(const [id,[min,max]] of limits){
+ $(id).addEventListener("input",e=>{const n=e.target.valueAsNumber;if(Number.isFinite(n)&&n>=min&&n<=max)setValue(id,n,e.target);});
+ $(id).addEventListener("change",e=>{if(!e.target.checkValidity()||e.target.value===""){e.target.value=d[id];message("Enter "+min+" to "+max+" for this setting.");}});
+ if($(id+"Slider"))$(id+"Slider").oninput=e=>setValue(id,+e.target.value,e.target);
+}
+$("shape").onchange=e=>{d.shape=e.target.value;d.wall=0;sync();changed();};
+for(const b of document.querySelectorAll("[data-view]"))b.onclick=()=>{view=b.dataset.view;for(const t of document.querySelectorAll("[data-view]"))t.setAttribute("aria-pressed",t===b);$("viewTitle").textContent=view==="side"?"SIDE ELEVATION":"PLAN VIEW";render();};
+$("pin").onclick=()=>{baseline=structuredClone(d);keep();render();message("Current design pinned for comparison.");};
+$("unpin").onclick=()=>{baseline=null;keep();render();message("Comparison cleared.");};
+$("save").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:"application/json"}));const l=document.createElement("a");l.href=url;l.download="CVS-Metric-500-design.json";l.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$("load").onclick=()=>$("projectFile").click();
+$("projectFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{if(f.size>5e6)throw Error("This saved design is too large.");const s=unpack(JSON.parse(await f.text()));d=s.design;baseline=s.pinned;rules=s.r;sync();changed();message("Design opened.");}catch(err){message(err.message);}};
+$("cap").onchange=()=>{rules.cap=$("cap").checked;changed();};
+$("maxDrag").onchange=e=>{if(e.target.checkValidity()&&e.target.value!=="")rules.maxDrag=+e.target.value;else e.target.value=rules.maxDrag;changed();};
+for(const id of ["lockLength","lockWidth","lockHeight","goal"])$(id).onchange=invalidate;
+$("search").onclick=()=>{invalidate();const locks={length:$("lockLength").checked,width:$("lockWidth").checked,height:$("lockHeight").checked},goal=$("goal").value;
+ const result=optimize(d,rules,locks,goal);winner=result.best;
+ const msg=result.valid+" of "+result.total+" tested sizes met the modeled limits and finished the race. ";
+ $("optResult").textContent=msg+(winner?"Best tested size (L × W × H) is "+[winner.candidate.length,winner.candidate.width,winner.candidate.height].map(n=>fmt(n,1)).join(" × ")+" mm. Predicted "+shortTime(winner.run)+" s and "+fmt(winner.a.drag,3)+" N.":"Check the failed dimensions, unlock a size, or revise the profile or classroom drag limit.");
+ $("applyOpt").hidden=!winner;};
+$("applyOpt").onclick=()=>{if(!winner)return;d=winner.candidate;sync();changed();message("Best tested dimensions applied.");};
+let fileData=null,pending=null,orientation={turn:0,mirror:false,invert:false},seq=0;
+function importNotice(s,error=false){$("importMessage").textContent=s;$("importMessage").classList.toggle("error",error);}
+function orientPoints(){return rotateOutline(pending.loops[+$("loop").value],orientation.turn,orientation.mirror,orientation.invert);}
+function preview(reset=true){
+ if(!pending)return;
+ const p=orientPoints(),b=dimensions(p),scale=Math.min(370/b.w,93/b.h);
+ $("thumb").innerHTML='<polygon fill="#ed9e50" stroke="#ffd296" stroke-width="2" points="'+pointString(p.map(([x,y])=>[(420-b.w*scale)/2+(x-b.left)*scale,(128-b.h*scale)/2+(y-b.top)*scale]))+'"/><text x="10" y="120" fill="#bcd4d0" font-size="11" font-family="monospace">← NOSE</text>';
+ const target=$("importView").value,other=target==="side"?"top":"side";
+ if(reset)$("calibrate").value=Number((d[other]?d.length:b.w).toFixed(4));
+ const length=+$("calibrate").value,extent=b.h*length/b.w;
+ $("readSize").textContent="File outline "+fmt(b.w,2)+" × "+fmt(b.h,2)+" mm. Applied "+target+" view "+fmt(length,2)+" × "+fmt(extent,2)+" mm."+(d[other]?" The paired view uses the same body length.":"");
+ const dim=target==="side"?"height":"width",[lo,hi]=limits.get(dim);
+ $("applyImport").disabled=!(length>=20&&length<=600&&extent>=lo&&extent<=hi);
+ if($("applyImport").disabled)$("readSize").textContent+=" Rotate if needed, or calibrate to your measured body length. The supported body length is 20–600 mm and "+dim+" is "+lo+"–"+hi+" mm.";
+}
+function parseImport(){
+ pending=null;$("review").hidden=true;if(!fileData)return;
+ try{pending=readDrawing(fileData.name,fileData.text,$("units").value);orientation={turn:0,mirror:false,invert:false};$("loop").replaceChildren();
+  pending.loops.forEach((p,i)=>{const b=dimensions(p);$("loop").add(new Option((i+1)+" · "+fmt(b.w,1)+" × "+fmt(b.h,1)+" mm"+(!i?" · largest":""),String(i)));});
+  $("review").hidden=false;importNotice(fileData.name+" · "+pending.units+" · "+pending.loops.length+" closed contour"+(pending.loops.length===1?"":"s")+".");preview();
+ }catch(err){importNotice(err.message,true);}
+}
+$("openImport").onclick=()=>{$("importView").value=view;$("review").hidden=true;fileData=pending=null;seq++;$("cadFile").value="";$("units").value="";importNotice("");$("importBox").showModal();};
+$("cadFile").onchange=async e=>{const take=++seq,f=e.target.files[0];fileData=pending=null;$("review").hidden=true;if(!f)return;try{if(f.size>5e6)throw Error("Export just the body contour in a file under 5 MB.");const source=await f.text();if(take!==seq)return;fileData={name:f.name,text:source};parseImport();}catch(err){if(take===seq)importNotice(err.message,true);}};
+$("units").onchange=parseImport;$("loop").onchange=()=>preview();$("importView").onchange=()=>preview();$("calibrate").oninput=()=>preview(false);
+$("rotate").onclick=()=>{orientation.turn=(orientation.turn+1)%4;preview();};
+$("reverse").onclick=()=>{orientation.mirror=!orientation.mirror;preview(false);};
+$("invert").onclick=()=>{orientation.invert=!orientation.invert;preview(false);};
+$("applyImport").onclick=()=>{if(!pending||$("applyImport").disabled)return;
+ const p=orientPoints(),b=dimensions(p),v=$("importView").value,len=+$("calibrate").value;
+ d[v]={points:normalizeRing(p),name:fileData.name};d.length=len;d[v==="side"?"height":"width"]=len*b.h/b.w;d.wall=0;
+ view=v;for(const t of document.querySelectorAll("[data-view]"))t.setAttribute("aria-pressed",t.dataset.view===v);$("viewTitle").textContent=v==="side"?"SIDE ELEVATION":"PLAN VIEW";
+ $("importBox").close();sync();changed();message("Imported "+v+" outline applied to the tunnel and race.");};
+render();
+</script></body></html>
